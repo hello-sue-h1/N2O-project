@@ -1,0 +1,28 @@
+{
+  "colors": {
+    "header": "#4472C4",
+    "D": "#7B8FD9", "D1": "#7B8FD9",
+    "E": "#B87FD8", "E1": "#B87FD8",
+    "N": "#1FD9A3", "N1": "#1FD9A3",
+    "OFF": "#E8A876",
+    "주": "#A05858",
+    "생": "#6B4A6B", "경": "#6B4A6B", "공": "#6B4A6B",
+    "특1": "#6B4A6B", "특2": "#6B4A6B", "산": "#6B4A6B",
+    "수1": "#6B4A6B", "수2": "#6B4A6B",
+    "법": "#F94F5C",
+    "연": "#E8A876", "임산": "#E8A876",
+    "V": "#E8A876", "PO": "#E8A876"
+  },
+  "meta_columns": [
+    { "key": "code",  "label": "간호사코드", "width": 72 },
+    { "key": "id",    "label": "번호",       "width": 36 },
+    { "key": "name",  "label": "이름",       "width": 68 },
+    { "key": "role",  "label": "역할",       "width": 56 },
+    { "key": "weekly_off", "label": "주휴",  "width": 40 }
+  ],
+  "summary_columns": ["총근무", "총OFF", "N횟수"],
+  "stat_labels": ["D", "E", "N", "OFF", "주", "합계", "상태"],
+  "page_header_color": "#217346",
+  "days": 28,
+  "daily_requirement": 30
+}

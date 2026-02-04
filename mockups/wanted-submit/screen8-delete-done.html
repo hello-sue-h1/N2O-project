@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Screen 8 - Delete Done</title>
+<link rel="stylesheet" href="../../assets/css/tailwind.css">
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', Roboto, sans-serif; }
+</style>
+</head>
+<body class="bg-gray-100 flex justify-center">
+<div class="w-[390px] min-h-screen bg-white relative flex flex-col">
+
+  <!-- Header (dimmed) -->
+  <div class="bg-primary text-white px-5 py-4 opacity-50">
+    <h1 class="text-[17px] font-semibold">번표 원티드 - 2월 주기 (2/1~2/28)</h1>
+  </div>
+
+  <!-- Dimmed content behind -->
+  <div class="flex-1 opacity-30 pointer-events-none overflow-hidden">
+    <div class="px-5 pt-4 pb-2">
+      <label class="text-[13px] text-gray-500 mb-1 block">간호사 선택</label>
+      <div class="relative">
+        <div class="w-full border border-gray-300 rounded-xl px-4 py-3 text-[15px] font-medium bg-white">강하은 (시니어)</div>
+      </div>
+    </div>
+    <div class="mx-5 mb-4 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
+      <p class="text-[13px] text-gray-600">N: 5개 | 주휴: 목 | 고정N: 2/3, 2/4, 2/10, 2/11, 2/17</p>
+    </div>
+  </div>
+
+  <!-- Dark Overlay -->
+  <div class="absolute inset-0 bg-black/40 z-10"></div>
+
+  <!-- Center Alert Dialog -->
+  <div class="absolute inset-0 z-20 flex items-center justify-center px-10">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[300px] overflow-hidden">
+
+      <!-- Icon + Message -->
+      <div class="px-6 pt-8 pb-6 text-center">
+        <div class="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+          <span class="material-icons-round text-red-500 text-[28px]">check_circle</span>
+        </div>
+        <h3 class="text-[16px] font-semibold text-gray-900 mb-2">삭제가 완료되었습니다</h3>
+        <p class="text-[13px] text-gray-500">2월 8일 (토) - 여행</p>
+      </div>
+
+      <!-- Button -->
+      <div class="px-6 pb-6">
+        <button class="w-full py-3 rounded-xl text-[15px] font-semibold bg-primary text-white hover:bg-primary/90">
+          확인
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

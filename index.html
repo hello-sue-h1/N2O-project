@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>세브란스 CA ICU 번표 효율화 에이전트</title>
+<link rel="stylesheet" href="assets/css/tailwind.css">
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', Roboto, sans-serif; }
+  .overlay-enter { animation: fadeIn 0.2s ease-out; }
+  .overlay-exit { animation: fadeOut 0.15s ease-in forwards; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+  .alert-enter { animation: scaleIn 0.25s ease-out; }
+  @keyframes scaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body class="bg-gray-100 flex justify-center">
+<div class="w-[390px] min-h-screen bg-white relative flex flex-col">
+
+  <!-- Header -->
+  <div class="bg-primary text-white px-5 py-5 shrink-0">
+    <div class="flex items-center gap-3">
+      <img src="assets/yonsei-logo.svg" alt="연세대학교" class="h-10 w-10 rounded-full object-contain">
+      <div>
+        <h1 class="text-[17px] font-semibold">번표짜기 그만할래요</h1>
+        <p class="text-[11px] text-white/60">세브란스 CA ICU · 번표 효율화 에이전트</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="flex-1 overflow-y-auto px-5 pt-5 pb-6">
+
+    <!-- 간호사 섹션 -->
+    <h2 class="text-[13px] font-semibold text-gray-400 tracking-wider mb-3">간호사</h2>
+
+    <div class="flex flex-col gap-3 mb-6">
+
+      <!-- 번표 원티드 (DONE) -->
+      <a href="mockups/wanted-submit/proto.html" class="block bg-white border border-gray-200 rounded-2xl px-5 py-4 hover:bg-gray-50 active:bg-gray-100 transition-colors">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
+            <span class="material-icons-round text-primary text-[24px]">edit_calendar</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[15px] font-semibold text-gray-900">번표 원티드</p>
+            <p class="text-[13px] text-gray-500 mt-0.5">원티드 제출</p>
+          </div>
+          <span class="material-icons-round text-gray-300 text-[20px]">chevron_right</span>
+        </div>
+      </a>
+
+    </div>
+
+    <!-- 관리자 섹션 -->
+    <h2 class="text-[13px] font-semibold text-gray-400 tracking-wider mb-3">관리자</h2>
+
+    <div class="flex flex-col gap-3">
+
+      <!-- 주기 관리 -->
+      <a href="#" onclick="openAdminAuth(); return false;" class="block bg-white border border-gray-200 rounded-2xl px-5 py-4 hover:bg-gray-50 active:bg-gray-100 transition-colors">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
+            <span class="material-icons-round text-primary text-[24px]">settings</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[15px] font-semibold text-gray-900">주기 관리</p>
+            <p class="text-[13px] text-gray-500 mt-0.5">등록 · 생성 · 결과 조회</p>
+          </div>
+          <span class="material-icons-round text-gray-300 text-[20px]">chevron_right</span>
+        </div>
+      </a>
+
+    </div>
+
+  </div>
+
+  <!-- Overlay Container -->
+  <div id="overlayContainer"></div>
+
+</div>
+
+<script>
+function openAdminAuth() {
+  const container = document.getElementById('overlayContainer');
+  container.innerHTML = `
+    <div class="absolute inset-0 bg-black/40 z-10 overlay-enter" id="overlayBg" onclick="closeOverlay()"></div>
+    <div class="absolute inset-0 z-20 flex items-center justify-center px-10" id="overlayContent">
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[300px] overflow-hidden alert-enter" onclick="event.stopPropagation()">
+        <div class="px-6 pt-8 pb-4 text-center">
+          <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <span class="material-icons-round text-primary text-[28px]">lock</span>
+          </div>
+          <h3 class="text-[16px] font-semibold text-gray-900 mb-3">관리자 비밀번호를 입력해주세요</h3>
+          <input type="password" id="adminPassword" placeholder="0000을 입력해주세요" onkeydown="if(event.key==='Enter') confirmAdminAuth()"
+                 class="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] text-center tracking-widest focus:outline-none focus:border-primary transition-colors">
+          <p id="adminAuthError" class="text-[12px] text-red-500 mt-2 hidden">비밀번호가 틀렸습니다</p>
+        </div>
+        <div class="flex gap-3 px-6 pb-6">
+          <button onclick="closeOverlay()" class="flex-1 py-3 rounded-xl text-[15px] font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors">취소</button>
+          <button onclick="confirmAdminAuth()" class="flex-1 py-3 rounded-xl text-[15px] font-semibold bg-primary text-white hover:bg-primary/90 transition-colors">확인</button>
+        </div>
+      </div>
+    </div>
+  `;
+  setTimeout(() => document.getElementById('adminPassword').focus(), 100);
+}
+
+function confirmAdminAuth() {
+  const input = document.getElementById('adminPassword');
+  const error = document.getElementById('adminAuthError');
+  if (input.value === '0000') {
+    closeOverlay(() => {
+      window.location.href = 'mockups/period-manage/proto.html';
+    });
+  } else {
+    error.classList.remove('hidden');
+    input.classList.add('border-red-400');
+    input.focus();
+  }
+}
+
+function closeOverlay(callback) {
+  const bg = document.getElementById('overlayBg');
+  const content = document.getElementById('overlayContent');
+  if (bg) bg.classList.add('overlay-exit');
+  if (content) {
+    const alert = content.querySelector('.alert-enter');
+    if (alert) alert.classList.add('overlay-exit');
+  }
+  setTimeout(() => {
+    document.getElementById('overlayContainer').innerHTML = '';
+    if (callback) callback();
+  }, 200);
+}
+</script>
+</body>
+</html>

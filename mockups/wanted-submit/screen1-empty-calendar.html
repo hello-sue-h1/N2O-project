@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Screen 1 - Empty Calendar</title>
+<link rel="stylesheet" href="../../assets/css/tailwind.css">
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', Roboto, sans-serif; }
+</style>
+</head>
+<body class="bg-gray-100 flex justify-center">
+<div class="w-[390px] min-h-screen bg-white relative flex flex-col">
+
+  <!-- Header -->
+  <div class="bg-primary text-white px-5 py-4">
+    <h1 class="text-[17px] font-semibold">번표 원티드 - 2월 주기 (2/1~2/28)</h1>
+  </div>
+
+  <!-- Content -->
+  <div class="flex-1 overflow-y-auto pb-6">
+
+    <!-- Nurse Selector -->
+    <div class="px-5 pt-4 pb-2">
+      <label class="text-[13px] text-gray-500 mb-1 block">간호사 선택</label>
+      <div class="relative">
+        <select class="w-full border border-gray-300 rounded-xl px-4 py-3 text-[15px] font-medium appearance-none bg-white pr-10">
+          <option>강하은 (시니어)</option>
+        </select>
+        <span class="material-icons-round absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-[20px] pointer-events-none">expand_more</span>
+      </div>
+    </div>
+
+    <!-- Info Box -->
+    <div class="mx-5 mb-2 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
+      <p class="text-[13px] text-gray-600">N: 5개 | 주휴: 목 | 고정N: 2/3, 2/4, 2/10, 2/11, 2/17</p>
+    </div>
+
+    <!-- Night Exchange Button -->
+    <div class="mx-5 mb-4">
+      <button class="w-full flex items-center justify-center gap-2 border border-gray-300 rounded-xl px-4 py-2.5 text-[13px] text-gray-600 hover:bg-gray-50">
+        <span class="material-icons-round text-[16px]">swap_horiz</span>
+        나이트 교환했어요
+      </button>
+    </div>
+
+    <!-- Calendar -->
+    <div class="px-5 mb-4">
+      <!-- Day Headers -->
+      <div class="grid grid-cols-7 text-center mb-2">
+        <span class="text-[13px] font-medium text-red-400">일</span>
+        <span class="text-[13px] font-medium text-gray-500">월</span>
+        <span class="text-[13px] font-medium text-gray-500">화</span>
+        <span class="text-[13px] font-medium text-gray-500">수</span>
+        <span class="text-[13px] font-medium text-gray-500">목</span>
+        <span class="text-[13px] font-medium text-gray-500">금</span>
+        <span class="text-[13px] font-medium text-blue-400">토</span>
+      </div>
+
+      <!-- Calendar Grid -->
+      <div class="grid grid-cols-7 gap-[2px]">
+        <!-- Row 1: Feb 1 starts on Saturday (col 7) -->
+        <div class="aspect-square"></div>
+        <div class="aspect-square"></div>
+        <div class="aspect-square"></div>
+        <div class="aspect-square"></div>
+        <div class="aspect-square"></div>
+        <div class="aspect-square"></div>
+        <!-- Feb 1 (Sat) - empty -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px] text-blue-400">1</span>
+        </div>
+
+        <!-- Row 2: Feb 2-8 -->
+        <!-- 2 (Sun) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px] text-red-400">2</span>
+        </div>
+        <!-- 3 (Mon) - N locked -->
+        <div class="aspect-square bg-gray-100 border border-gray-200 rounded-lg flex flex-col items-center justify-center opacity-70">
+          <span class="text-[13px] text-gray-400">3</span>
+          <span class="text-[11px] font-semibold text-gray-500 mt-0.5">N</span>
+        </div>
+        <!-- 4 (Tue) - N locked -->
+        <div class="aspect-square bg-gray-100 border border-gray-200 rounded-lg flex flex-col items-center justify-center opacity-70">
+          <span class="text-[13px] text-gray-400">4</span>
+          <span class="text-[11px] font-semibold text-gray-500 mt-0.5">N</span>
+        </div>
+        <!-- 5 (Wed) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px]">5</span>
+        </div>
+        <!-- 6 (Thu) - 주 locked -->
+        <div class="aspect-square bg-gray-100 border border-gray-200 rounded-lg flex flex-col items-center justify-center opacity-70">
+          <span class="text-[13px] text-gray-400">6</span>
+          <span class="text-[11px] font-semibold text-gray-500 mt-0.5">주</span>
+        </div>
+        <!-- 7 (Fri) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px]">7</span>
+        </div>
+        <!-- 8 (Sat) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px] text-blue-400">8</span>
+        </div>
+
+        <!-- Row 3: Feb 9-15 -->
+        <!-- 9 (Sun) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px] text-red-400">9</span>
+        </div>
+        <!-- 10 (Mon) - N locked -->
+        <div class="aspect-square bg-gray-100 border border-gray-200 rounded-lg flex flex-col items-center justify-center opacity-70">
+          <span class="text-[13px] text-gray-400">10</span>
+          <span class="text-[11px] font-semibold text-gray-500 mt-0.5">N</span>
+        </div>
+        <!-- 11 (Tue) - N locked -->
+        <div class="aspect-square bg-gray-100 border border-gray-200 rounded-lg flex flex-col items-center justify-center opacity-70">
+          <span class="text-[13px] text-gray-400">11</span>
+          <span class="text-[11px] font-semibold text-gray-500 mt-0.5">N</span>
+        </div>
+        <!-- 12 (Wed) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px]">12</span>
+        </div>
+        <!-- 13 (Thu) - 주 locked -->
+        <div class="aspect-square bg-gray-100 border border-gray-200 rounded-lg flex flex-col items-center justify-center opacity-70">
+          <span class="text-[13px] text-gray-400">13</span>
+          <span class="text-[11px] font-semibold text-gray-500 mt-0.5">주</span>
+        </div>
+        <!-- 14 (Fri) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px]">14</span>
+        </div>
+        <!-- 15 (Sat) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px] text-blue-400">15</span>
+        </div>
+
+        <!-- Row 4: Feb 16-22 -->
+        <!-- 16 (Sun) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px] text-red-400">16</span>
+        </div>
+        <!-- 17 (Mon) - N locked -->
+        <div class="aspect-square bg-gray-100 border border-gray-200 rounded-lg flex flex-col items-center justify-center opacity-70">
+          <span class="text-[13px] text-gray-400">17</span>
+          <span class="text-[11px] font-semibold text-gray-500 mt-0.5">N</span>
+        </div>
+        <!-- 18 (Tue) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px]">18</span>
+        </div>
+        <!-- 19 (Wed) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px]">19</span>
+        </div>
+        <!-- 20 (Thu) - 주 locked -->
+        <div class="aspect-square bg-gray-100 border border-gray-200 rounded-lg flex flex-col items-center justify-center opacity-70">
+          <span class="text-[13px] text-gray-400">20</span>
+          <span class="text-[11px] font-semibold text-gray-500 mt-0.5">주</span>
+        </div>
+        <!-- 21 (Fri) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px]">21</span>
+        </div>
+        <!-- 22 (Sat) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px] text-blue-400">22</span>
+        </div>
+
+        <!-- Row 5: Feb 23-28 -->
+        <!-- 23 (Sun) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px] text-red-400">23</span>
+        </div>
+        <!-- 24 (Mon) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px]">24</span>
+        </div>
+        <!-- 25 (Tue) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px]">25</span>
+        </div>
+        <!-- 26 (Wed) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px]">26</span>
+        </div>
+        <!-- 27 (Thu) - 주 locked -->
+        <div class="aspect-square bg-gray-100 border border-gray-200 rounded-lg flex flex-col items-center justify-center opacity-70">
+          <span class="text-[13px] text-gray-400">27</span>
+          <span class="text-[11px] font-semibold text-gray-500 mt-0.5">주</span>
+        </div>
+        <!-- 28 (Fri) -->
+        <div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50">
+          <span class="text-[13px]">28</span>
+        </div>
+        <!-- empty -->
+        <div class="aspect-square"></div>
+      </div>
+    </div>
+
+    <!-- Request List -->
+    <div class="px-5">
+      <h3 class="text-[15px] font-semibold text-gray-800 mb-3">신청 목록</h3>
+      <div class="text-center py-8 text-[14px] text-gray-400">
+        신청한 내역이 없습니다
+      </div>
+    </div>
+
+  </div>
+
+
+</div>
+</body>
+</html>

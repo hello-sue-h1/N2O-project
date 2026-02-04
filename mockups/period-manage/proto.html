@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>번표 관리자 - 주기 관리</title>
+<link rel="stylesheet" href="../../assets/css/tailwind.css">
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', Roboto, sans-serif; }
+  .bottom-sheet-enter { animation: slideUpSheet 0.3s ease-out; }
+  .bottom-sheet-exit { animation: slideDownSheet 0.2s ease-in forwards; }
+  @keyframes slideUpSheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes slideDownSheet { from { transform: translateY(0); } to { transform: translateY(100%); } }
+  .overlay-enter { animation: fadeIn 0.2s ease-out; }
+  .overlay-exit { animation: fadeOut 0.15s ease-in forwards; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+  .alert-enter { animation: scaleIn 0.25s ease-out; }
+  @keyframes scaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .fade-in { animation: fadeInSlide 0.3s ease-out; }
+  @keyframes fadeInSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .scale-in { animation: scaleInBounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  @keyframes scaleInBounce { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .slide-up { animation: slideUpFade 0.3s ease-out; }
+  @keyframes slideUpFade { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .spinner { animation: spin 1s linear infinite; }
+  select { background-image: none; }
+  input[type="date"] { background-image: none; }
+  input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; right: 0; width: 100%; height: 100%; cursor: pointer; }
+  input[type="month"] { background-image: none; }
+  input[type="month"]::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; right: 0; width: 100%; height: 100%; cursor: pointer; }
+</style>
+</head>
+<body class="bg-gray-100 flex justify-center">
+<div id="app" class="w-[390px] min-h-screen bg-white relative flex flex-col">
+
+  <!-- Header -->
+  <div class="bg-primary text-white px-5 py-4 shrink-0 flex items-center gap-3">
+    <button onclick="navigateBack()" class="w-8 h-8 flex items-center justify-center -ml-2 hover:bg-white/10 rounded-lg transition-colors">
+      <span class="material-icons-round text-[24px]">arrow_back</span>
+    </button>
+    <h1 id="headerTitle" class="text-[17px] font-semibold flex-1">주기 관리</h1>
+    <a href="../../index.html" class="w-8 h-8 flex items-center justify-center -mr-1 hover:bg-white/10 rounded-lg transition-colors">
+      <span class="material-icons-round text-[20px]">home</span>
+    </a>
+  </div>
+
+  <!-- Breadcrumb -->
+  <div id="breadcrumb" class="px-5 py-2 bg-gray-50 border-b border-gray-100">
+    <div class="flex items-center gap-1 text-[13px]">
+      <a href="../../index.html" class="text-gray-400 hover:text-gray-600">홈</a>
+      <span class="text-gray-300">&rsaquo;</span>
+      <span class="text-gray-600 font-medium">주기 관리</span>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="flex-1 overflow-y-auto pb-6" id="mainContent">
+  </div>
+
+  <!-- Bottom Fixed Button -->
+  <div id="bottomButton" class="hidden px-5 py-4 border-t border-gray-200 shrink-0 bg-white">
+  </div>
+
+  <!-- Overlays container -->
+  <div id="overlayContainer"></div>
+
+  <!-- Demo Toggle -->
+  <button onclick="toggleDemoMode()" class="fixed bottom-4 right-4 w-12 h-12 bg-primary text-white rounded-full shadow-lg flex items-center justify-center z-50 hover:bg-primary/90 transition-colors" title="success/fail toggle">
+    <span class="material-icons-round text-[20px]">swap_horiz</span>
+  </button>
+
+</div>
+
+<script>
+// ==================== DATA ====================
+
+const PERIODS_DATA = [
+  {
+    id: 2,
+    year: 2025,
+    month: 2,
+    startDate: '2025-02-01',
+    endDate: '2025-02-28',
+    deadline: '2025-01-25',
+    status: 'accepting'
+  },
+  {
+    id: 1,
+    year: 2025,
+    month: 1,
+    startDate: '2025-01-01',
+    endDate: '2025-01-31',
+    deadline: '2024-12-25',
+    status: 'generated'
+  }
+];
+
+const UNSUBMITTED_NURSES = [
+  "황서윤", "최하린", "정우진", "조하늘", "윤민재", "안소율", "황지훈"
+];
+
+const SC_VIOLATIONS = [
+  { id: "SC-05", nurse: "최지우", date: "2/12", desc: "EOD 기피" },
+  { id: "SC-08", nurse: "김채원", date: "2/7~2/12", desc: "6일 연속" },
+  { id: "SC-11", nurse: "류준서", date: "2/18~2/23", desc: "연속근무" }
+];
+
+const UNMATCHED_WANTED = [
+  { nurse: "김채원", date: "2/21", reason: "여행", cause: "인원 부족" },
+  { nurse: "이도현", date: "2/15", reason: "개인일정", cause: "N 후 OFF 필수" }
+];
+
+const GENERATION_STEPS = [
+  "국수 삶는 중...",
+  "두쫀쿠 먹는 중...",
+  "우유 마시는 중...",
+  "번표 완성하는 중..."
+];
+
+const DUMMY_WANTED = [
+  { nurse: "강하은", day: 14, reason: "여행", priority: 4 },
+  { nurse: "최지우", day: 8, reason: "생휴", priority: 3 },
+  { nurse: "김채원", day: 21, reason: "연차", priority: 5 },
+  { nurse: "윤수아", day: 3, reason: "개인일정", priority: 6 },
+  { nurse: "조서준", day: 17, reason: "공가", priority: 2 },
+  { nurse: "장민서", day: 25, reason: "수면OFF", priority: 3 },
+  { nurse: "서예린", day: 10, reason: "특휴(특1)", priority: 3 },
+  { nurse: "박지민", day: 10, reason: "장기휴가", priority: 1 },
+  { nurse: "박지민", day: 11, reason: "장기휴가", priority: 1 },
+  { nurse: "박지민", day: 12, reason: "장기휴가", priority: 1 },
+  { nurse: "박지민", day: 13, reason: "장기휴가", priority: 1 },
+  { nurse: "박지민", day: 14, reason: "장기휴가", priority: 1 },
+  { nurse: "박지민", day: 15, reason: "장기휴가", priority: 1 },
+  { nurse: "박지민", day: 16, reason: "장기휴가", priority: 1 },
+  { nurse: "한지후", day: 20, reason: "공가", priority: 2 },
+  { nurse: "신채은", day: 8, reason: "공가", priority: 2 },
+  { nurse: "황지훈", day: 12, reason: "산전", priority: 3 },
+  { nurse: "이도현", day: 15, reason: "개인일정", priority: 6 },
+  { nurse: "안소율", day: 22, reason: "여행", priority: 4 },
+  { nurse: "박채린", day: 5, reason: "생휴", priority: 3 },
+];
+
+// Computed stats from DUMMY_WANTED
+const WANTED_SUBMITTED_NURSES = [...new Set(DUMMY_WANTED.map(w => w.nurse))];
+const TOTAL_NURSES = 49;
+const WANTED_FULFILLED = DUMMY_WANTED.length - UNMATCHED_WANTED.length;
+const WANTED_RATE = Math.round(WANTED_FULFILLED / DUMMY_WANTED.length * 100);
+
+// ==================== STATE ====================
+
+let state = {
+  currentView: 'list', // list, create, detail, generating, success, fail
+  selectedPeriodId: null,
+  periods: [...PERIODS_DATA],
+  nextId: 3,
+  demoMode: 'success', // success | fail
+  generationInterval: null,
+  validationOpen: false,
+  excelUploaded: false
+};
+
+// ==================== UTILITIES ====================
+
+function formatMonthName(year, month) {
+  return `${month}월 주기`;
+}
+
+function formatDateRange(startDate, endDate) {
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+  return `${start.getMonth()+1}/${start.getDate()} (${dayNames[start.getDay()]}) ~ ${end.getMonth()+1}/${end.getDate()} (${dayNames[end.getDay()]})`;
+}
+
+function formatDeadline(deadline) {
+  const date = new Date(deadline);
+  const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+  return `${date.getMonth()+1}/${date.getDate()} (${dayNames[date.getDay()]})`;
+}
+
+function getStatusInfo(status) {
+  const map = {
+    'preparing': { label: '준비중', bgColor: 'bg-gray-100', textColor: 'text-gray-600' },
+    'accepting': { label: '접수중', bgColor: 'bg-green-100', textColor: 'text-green-600' },
+    'closed':    { label: '마감',   bgColor: 'bg-amber-100', textColor: 'text-amber-600' },
+    'generated': { label: '생성완료', bgColor: 'bg-blue-100', textColor: 'text-blue-600' }
+  };
+  return map[status] || map['preparing'];
+}
+
+function getPeriodById(id) {
+  return state.periods.find(p => p.id === id);
+}
+
+// ==================== HEADER / BREADCRUMB ====================
+
+function setHeaderTitle(title) {
+  document.getElementById('headerTitle').textContent = title;
+}
+
+function setBreadcrumb(items) {
+  const el = document.getElementById('breadcrumb');
+  const links = items.map((item, i) => {
+    if (i < items.length - 1) {
+      return `<a href="${item.href || '#'}" onclick="${item.onclick || ''}" class="text-gray-400 hover:text-gray-600">${item.label}</a><span class="text-gray-300">&rsaquo;</span>`;
+    }
+    return `<span class="text-gray-600 font-medium">${item.label}</span>`;
+  }).join('');
+  el.innerHTML = `<div class="flex items-center gap-1 text-[13px]">${links}</div>`;
+}
+
+// ==================== NAVIGATION ====================
+
+function navigateBack() {
+  if (state.currentView === 'list') {
+    window.location.href = '../../index.html';
+  } else if (state.currentView === 'generating') {
+    // no-op during generation
+    return;
+  } else if (state.currentView === 'create' || state.currentView === 'detail') {
+    showView('list');
+  } else {
+    // success, fail → list
+    showView('list');
+  }
+}
+
+function showView(view, periodId) {
+  // Clean up generation interval if leaving
+  if (state.generationInterval) {
+    clearInterval(state.generationInterval);
+    state.generationInterval = null;
+  }
+
+  state.currentView = view;
+  if (periodId !== undefined) state.selectedPeriodId = periodId;
+
+  // Reset excelUploaded when going back to list
+  if (view === 'list') state.excelUploaded = false;
+
+  const bottom = document.getElementById('bottomButton');
+  bottom.classList.add('hidden');
+  bottom.innerHTML = '';
+
+  switch (view) {
+    case 'list': renderList(); break;
+    case 'create': renderCreate(); break;
+    case 'detail': renderDetail(); break;
+    case 'generating': renderGenerating(); break;
+    case 'success': renderSuccess(); break;
+    case 'fail': renderFail(); break;
+  }
+}
+
+// ==================== VIEW: LIST ====================
+
+function renderList() {
+  setHeaderTitle('주기 관리');
+  setBreadcrumb([
+    { label: '홈', href: '../../index.html' },
+    { label: '주기 관리' }
+  ]);
+
+  const content = document.getElementById('mainContent');
+  const sorted = [...state.periods].sort((a, b) => {
+    if (a.year !== b.year) return b.year - a.year;
+    return b.month - a.month;
+  });
+
+  content.innerHTML = `
+    <div class="px-5 pt-4 pb-3">
+      <!-- Admin Note -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-4 flex gap-2">
+        <span class="material-icons-round text-[16px] text-amber-500 mt-0.5 shrink-0">sticky_note_2</span>
+        <p class="text-[13px] text-amber-800 leading-relaxed">관리자가 생성한 주기 목록입니다. 각 주기를 눌러 상태를 관리하고, 접수 → 마감 → 생성 → 결과까지 하나의 흐름으로 진행합니다.</p>
+      </div>
+      <h3 class="text-[13px] font-semibold text-gray-400 tracking-wider mb-3">주기 목록</h3>
+      <div class="space-y-3">
+        ${sorted.map(period => {
+          const si = getStatusInfo(period.status);
+          const isGenerated = period.status === 'generated';
+          return `
+            <div ${isGenerated ? '' : `onclick="showView('detail', ${period.id})"`}
+                 class="bg-white border border-gray-200 rounded-2xl px-5 py-4 ${isGenerated ? '' : 'cursor-pointer hover:border-gray-300 active:bg-gray-50'} transition-colors">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-[15px] font-semibold text-gray-800">${formatMonthName(period.year, period.month)}</h4>
+                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${si.bgColor} ${si.textColor}">${si.label}</span>
+              </div>
+              <p class="text-[13px] text-gray-500 ${isGenerated ? 'mb-3' : ''}">${formatDateRange(period.startDate, period.endDate)}</p>
+              ${isGenerated ? `
+                <div class="flex gap-2">
+                  <button onclick="event.stopPropagation(); openPreviewTab('output')" class="flex-1 py-2.5 rounded-xl text-[13px] font-semibold bg-sheets/10 text-sheets-dark hover:bg-sheets/15 transition-colors flex items-center justify-center gap-1">
+                    <span class="material-icons-round text-[16px]">open_in_new</span>
+                    Google Sheet 보기
+                  </button>
+                  <button onclick="event.stopPropagation(); window.open('../../samples/report.html', '_blank')" class="flex-1 py-2.5 rounded-xl text-[13px] font-semibold bg-xai/5 text-xai hover:bg-xai/10 transition-colors flex items-center justify-center gap-1">
+                    <span class="material-icons-round text-[16px]">assessment</span>
+                    공정성 레포트
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
+  // Show bottom button
+  const bottom = document.getElementById('bottomButton');
+  bottom.classList.remove('hidden');
+  bottom.innerHTML = `
+    <button onclick="showModal('준비중인 기능입니다')" class="w-full py-3.5 rounded-xl text-[15px] font-semibold bg-primary text-white hover:bg-primary/90 active:bg-primary/80 transition-colors flex items-center justify-center gap-2">
+      <span class="material-icons-round text-[20px]">add</span>
+      새 주기 만들기
+    </button>
+  `;
+}
+
+// ==================== VIEW: CREATE ====================
+
+function renderCreate() {
+  setHeaderTitle('새 주기 만들기');
+  setBreadcrumb([
+    { label: '홈', href: '../../index.html' },
+    { label: '주기 관리', href: '#', onclick: "event.preventDefault(); showView('list'); return false;" },
+    { label: '새 주기 만들기' }
+  ]);
+
+  const now = new Date();
+  const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const defaultYearMonth = `${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, '0')}`;
+
+  const content = document.getElementById('mainContent');
+  content.innerHTML = `
+    <div class="px-5 pt-4 pb-6">
+      <!-- Admin Note -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-4 flex gap-2">
+        <span class="material-icons-round text-[16px] text-amber-500 mt-0.5 shrink-0">sticky_note_2</span>
+        <p class="text-[13px] text-amber-800 leading-relaxed">새로운 월의 번표 주기를 생성합니다. 월을 선택하면 시작/종료일이 자동 계산되고, 원티드 제출 마감일을 직접 설정합니다.</p>
+      </div>
+      <h3 class="text-[13px] font-semibold text-gray-400 tracking-wider mb-4">새 주기 만들기</h3>
+
+      <div class="space-y-4">
+        <!-- Month Picker -->
+        <div>
+          <label class="text-[13px] font-semibold text-gray-700 mb-2 block">주기 월</label>
+          <div class="relative">
+            <input type="month" id="createMonth" value="${defaultYearMonth}" onchange="updateCreateDates()" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-[15px] bg-white">
+            <span class="material-icons-round absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-[20px] pointer-events-none">calendar_month</span>
+          </div>
+        </div>
+
+        <!-- Auto-calculated dates -->
+        <div class="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="material-icons-round text-[16px] text-gray-400">event</span>
+            <span class="text-[13px] text-gray-600">자동 계산된 날짜</span>
+          </div>
+          <div class="space-y-1 pl-6">
+            <p class="text-[13px] text-gray-500">시작일: <span class="font-medium text-gray-800" id="calcStartDate">-</span></p>
+            <p class="text-[13px] text-gray-500">종료일: <span class="font-medium text-gray-800" id="calcEndDate">-</span></p>
+          </div>
+        </div>
+
+        <!-- Deadline -->
+        <div>
+          <label class="text-[13px] font-semibold text-gray-700 mb-2 block">마감일</label>
+          <div class="relative">
+            <input type="date" id="createDeadline" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-[15px] bg-white">
+            <span class="material-icons-round absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-[20px] pointer-events-none">event</span>
+          </div>
+          <p class="text-[11px] text-gray-400 mt-1.5 ml-1">원티드 제출 마감일입니다</p>
+        </div>
+      </div>
+
+      <!-- Create Button -->
+      <button onclick="createPeriod()" class="w-full mt-6 py-3.5 rounded-xl text-[15px] font-semibold bg-primary text-white hover:bg-primary/90 active:bg-primary/80 transition-colors">
+        만들기
+      </button>
+    </div>
+  `;
+
+  setTimeout(() => updateCreateDates(), 50);
+}
+
+function updateCreateDates() {
+  const monthInput = document.getElementById('createMonth');
+  if (!monthInput || !monthInput.value) return;
+  const [year, month] = monthInput.value.split('-').map(Number);
+  const startDate = new Date(year, month - 1, 1);
+  const endDate = new Date(year, month, 0);
+  const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+  document.getElementById('calcStartDate').textContent = `${month}/${startDate.getDate()} (${dayNames[startDate.getDay()]})`;
+  document.getElementById('calcEndDate').textContent = `${month}/${endDate.getDate()} (${dayNames[endDate.getDay()]})`;
+}
+
+function createPeriod() {
+  const monthInput = document.getElementById('createMonth').value;
+  const deadlineInput = document.getElementById('createDeadline').value;
+
+  if (!monthInput) { showModal('주기 월을 선택해주세요'); return; }
+  if (!deadlineInput) { showModal('마감일을 선택해주세요'); return; }
+
+  const [year, month] = monthInput.split('-').map(Number);
+  const endDate = new Date(year, month, 0);
+
+  const newPeriod = {
+    id: state.nextId++,
+    year,
+    month,
+    startDate: `${year}-${String(month).padStart(2, '0')}-01`,
+    endDate: `${year}-${String(month).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`,
+    deadline: deadlineInput,
+    status: 'preparing'
+  };
+
+  state.periods.push(newPeriod);
+  showView('detail', newPeriod.id);
+}
+
+// ==================== VIEW: DETAIL ====================
+
+function renderDetail() {
+  const period = getPeriodById(state.selectedPeriodId);
+  if (!period) { showView('list'); return; }
+
+  setHeaderTitle(`${period.month}월 주기`);
+  setBreadcrumb([
+    { label: '홈', href: '../../index.html' },
+    { label: '주기 관리', href: '#', onclick: "event.preventDefault(); showView('list'); return false;" },
+    { label: `${period.month}월 주기` }
+  ]);
+
+  const si = getStatusInfo(period.status);
+  const content = document.getElementById('mainContent');
+
+  // Period info card (common)
+  const infoCard = `
+    <div class="bg-primary/5 border border-primary/15 rounded-2xl px-5 py-4 mb-4">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-[17px] font-semibold text-gray-800">${formatMonthName(period.year, period.month)}</h3>
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${si.bgColor} ${si.textColor}">${si.label}</span>
+      </div>
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2">
+          <span class="material-icons-round text-[16px] text-gray-400">event</span>
+          <span class="text-[13px] text-gray-600">${formatDateRange(period.startDate, period.endDate)}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="material-icons-round text-[16px] text-gray-400">schedule</span>
+          <span class="text-[13px] text-gray-600">마감: ${formatDeadline(period.deadline)}</span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  let body = '';
+
+  if (period.status === 'preparing') {
+    body = `
+      <!-- Admin Note -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-4 flex gap-2">
+        <span class="material-icons-round text-[16px] text-amber-500 mt-0.5 shrink-0">sticky_note_2</span>
+        <p class="text-[13px] text-amber-800 leading-relaxed">입력 엑셀을 업로드하고 데이터를 확인한 뒤 접수를 시작하세요. 접수가 시작되면 간호사들이 원티드를 제출할 수 있습니다.</p>
+      </div>
+      ${infoCard}
+
+      <!-- Input Data -->
+      <h3 class="text-[13px] font-semibold text-gray-400 tracking-wider mb-3">입력 데이터</h3>
+      ${!state.excelUploaded ? `
+        <div class="mb-6">
+          <button onclick="uploadExcel()" class="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4 flex items-center gap-3 hover:border-gray-300 active:bg-gray-50 transition-colors">
+            <div class="w-10 h-10 bg-sheets/10 rounded-xl flex items-center justify-center shrink-0">
+              <span class="material-icons-round text-[20px] text-sheets">upload_file</span>
+            </div>
+            <div class="flex-1 text-left">
+              <span class="text-[15px] font-medium text-gray-800 block">입력 엑셀(input.xlsx) 업로드</span>
+              <span class="text-[12px] text-gray-400">간호사 명단 + 고정 나이트 + 이전달 데이터</span>
+            </div>
+            <span class="material-icons-round text-[20px] text-gray-400">chevron_right</span>
+          </button>
+        </div>
+      ` : `
+        <div class="mb-4">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 flex items-center gap-2 mb-3">
+            <span class="material-icons-round text-[18px] text-emerald-500">check_circle</span>
+            <span class="text-[13px] font-medium text-emerald-700">입력 엑셀이 업로드되었습니다</span>
+          </div>
+          <button onclick="openPreviewTab('input')" class="w-full bg-sheets/10 border border-sheets/30 rounded-xl px-5 py-3.5 flex items-center justify-center gap-2 hover:bg-sheets/15 transition-colors">
+            <span class="material-icons-round text-[18px] text-sheets">open_in_new</span>
+            <span class="text-[14px] font-semibold text-sheets-dark">Google Sheet에서 입력총괄 보기</span>
+          </button>
+        </div>
+      `}
+    `;
+
+    // Bottom button
+    const bottom = document.getElementById('bottomButton');
+    bottom.classList.remove('hidden');
+    bottom.innerHTML = `
+      <button onclick="startAccepting()" class="w-full py-3.5 rounded-xl text-[15px] font-semibold bg-green-500 hover:bg-green-600 text-white transition-colors">
+        접수 시작
+      </button>
+    `;
+  }
+
+  else if (period.status === 'accepting') {
+    body = `
+      <!-- Admin Note -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-4 flex gap-2">
+        <span class="material-icons-round text-[16px] text-amber-500 mt-0.5 shrink-0">sticky_note_2</span>
+        <p class="text-[13px] text-amber-800 leading-relaxed">현재 간호사들이 원티드를 제출하고 있습니다. 마감일이 지나면 자동 마감되거나, 수동으로 마감할 수 있습니다.</p>
+      </div>
+      ${infoCard}
+
+      <!-- Submission Stats -->
+      <div class="bg-white border border-gray-200 rounded-2xl px-5 py-4 mb-4">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="material-icons-round text-[18px] text-primary">bar_chart</span>
+          <span class="text-[15px] font-semibold text-gray-800">${WANTED_SUBMITTED_NURSES.length}/${TOTAL_NURSES}명 제출</span>
+          <span class="text-[13px] text-gray-400 ml-1">총 ${DUMMY_WANTED.length}건</span>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
+          <div class="bg-primary h-2 rounded-full" style="width: ${(WANTED_SUBMITTED_NURSES.length / TOTAL_NURSES * 100).toFixed(1)}%"></div>
+        </div>
+
+        <p class="text-[13px] text-gray-400">미제출 ${TOTAL_NURSES - WANTED_SUBMITTED_NURSES.length}명</p>
+      </div>
+
+      <!-- 접수된 원티드 -->
+      <div class="bg-white border border-gray-200 rounded-2xl px-5 py-4 mb-4">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="material-icons-round text-[18px] text-blue-500">event_note</span>
+          <span class="text-[15px] font-semibold text-gray-800">접수된 원티드</span>
+          <span class="text-[13px] text-gray-400 ml-auto">${DUMMY_WANTED.length}건</span>
+        </div>
+        <div class="max-h-48 overflow-y-auto">
+          <table class="w-full text-[13px]">
+            <thead><tr class="border-b border-gray-200 text-gray-500">
+              <th class="text-left pb-2 font-medium">이름</th>
+              <th class="text-center pb-2 font-medium">날짜</th>
+              <th class="text-left pb-2 font-medium">사유</th>
+              <th class="text-center pb-2 font-medium">우선순위</th>
+            </tr></thead>
+            <tbody>
+              ${[...DUMMY_WANTED].sort((a,b) => a.priority - b.priority || a.day - b.day).map(w => `<tr class="border-b border-gray-50">
+                <td class="py-1.5 text-gray-700">${w.nurse}</td>
+                <td class="py-1.5 text-center text-gray-700">${w.day}일</td>
+                <td class="py-1.5 text-gray-600">${w.reason}</td>
+                <td class="py-1.5 text-center"><span class="text-[11px] px-2 py-0.5 rounded-full ${w.priority <= 2 ? 'bg-red-100 text-red-600' : w.priority <= 4 ? 'bg-amber-100 text-amber-600' : 'bg-gray-100 text-gray-600'}">${w.priority}</span></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Google Sheet에서 보기 -->
+      <button onclick="openPreviewTab('input')" class="w-full bg-sheets/10 border border-sheets/30 rounded-xl px-5 py-3.5 mb-4 flex items-center justify-center gap-2 hover:bg-sheets/15 transition-colors">
+        <span class="material-icons-round text-[18px] text-sheets">open_in_new</span>
+        <span class="text-[14px] font-semibold text-sheets-dark">Google Sheet에서 보기</span>
+      </button>
+    `;
+
+    const bottom = document.getElementById('bottomButton');
+    bottom.classList.remove('hidden');
+    bottom.innerHTML = `
+      <button onclick="closeAccepting()" class="w-full py-3.5 rounded-xl text-[15px] font-semibold bg-amber-500 hover:bg-amber-600 text-white transition-colors">
+        접수 마감
+      </button>
+    `;
+  }
+
+  else if (period.status === 'closed') {
+    body = `
+      <!-- Admin Note -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-4 flex gap-2">
+        <span class="material-icons-round text-[16px] text-amber-500 mt-0.5 shrink-0">sticky_note_2</span>
+        <p class="text-[13px] text-amber-800 leading-relaxed">접수가 마감되어 데이터가 확정됐습니다. 아래 요약을 확인하고 번표 생성을 실행하세요.</p>
+      </div>
+      ${infoCard}
+
+      <!-- Input Summary -->
+      <div class="bg-white border border-gray-200 rounded-2xl px-5 py-4 mb-4">
+        <h3 class="text-[13px] font-semibold text-gray-400 tracking-wider mb-4">입력 데이터 요약</h3>
+        <div class="space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center shrink-0">
+              <span class="material-icons-round text-[18px] text-gray-500">groups</span>
+            </div>
+            <div class="flex-1 text-[14px] text-gray-600">간호사</div>
+            <div class="text-[15px] font-semibold text-gray-800">49명</div>
+          </div>
+          <div class="cursor-pointer select-none" onclick="toggleWantedAccordion()">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center shrink-0">
+                <span class="material-icons-round text-[18px] text-blue-500">description</span>
+              </div>
+              <div class="flex-1 text-[14px] text-gray-600">원티드</div>
+              <div class="flex items-center gap-1">
+                <span class="text-[15px] font-semibold text-gray-800">${WANTED_SUBMITTED_NURSES.length}명 접수 · 총 ${DUMMY_WANTED.length}건</span>
+                <span class="material-icons-round text-[18px] text-gray-400 transition-transform" id="wantedArrow">expand_more</span>
+              </div>
+            </div>
+          </div>
+          <div id="wantedAccordion" class="hidden mt-3 ml-11 max-h-[240px] overflow-y-auto border-t border-gray-100 pt-2 space-y-1">
+            ${DUMMY_WANTED.map(w => '<div class="flex items-center gap-2 text-[13px] text-gray-600 py-0.5"><span class="text-gray-800 font-medium">' + w.nurse + '</span><span class="text-gray-400">·</span><span>' + w.day + '일</span><span class="text-gray-400">·</span><span class="text-gray-500">우선 ' + w.priority + '</span></div>').join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Sheet에서 보기 -->
+      <button onclick="openPreviewTab('input')" class="w-full bg-sheets/10 border border-sheets/30 rounded-xl px-5 py-3.5 mb-4 flex items-center justify-center gap-2 hover:bg-sheets/15 transition-colors">
+        <span class="material-icons-round text-[18px] text-sheets">open_in_new</span>
+        <span class="text-[14px] font-semibold text-sheets-dark">Google Sheet에서 보기</span>
+      </button>
+    `;
+
+    const bottom = document.getElementById('bottomButton');
+    bottom.classList.remove('hidden');
+    bottom.innerHTML = `
+      <button onclick="showView('generating')" class="w-full py-3.5 rounded-xl text-[15px] font-semibold bg-[#217346] hover:bg-[#1a6139] text-white transition-colors">
+        번표 생성 실행
+      </button>
+    `;
+  }
+
+  else if (period.status === 'generated') {
+    body = `
+      <!-- Admin Note -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-4 flex gap-2">
+        <span class="material-icons-round text-[16px] text-amber-500 mt-0.5 shrink-0">sticky_note_2</span>
+        <p class="text-[13px] text-amber-800 leading-relaxed">번표가 완성됐습니다. 아래에서 번표를 확인한 뒤 기존 공지 채널로 간호사들에게 배포하세요.</p>
+      </div>
+      ${infoCard}
+
+      <!-- Google Sheet에서 번표 보기 -->
+      <button onclick="openPreviewTab('output')" class="w-full bg-sheets text-white rounded-xl px-5 py-4 flex items-center justify-center gap-2 hover:bg-sheets-dark transition-colors mb-4">
+        <span class="text-[15px] font-semibold">Google Sheet에서 번표 보기</span>
+        <span class="material-icons-round text-[20px]">open_in_new</span>
+      </button>
+    `;
+  }
+
+  content.innerHTML = `<div class="px-5 pt-4 pb-6">${body}</div>`;
+}
+
+// ==================== VIEW: GENERATING ====================
+
+function renderGenerating() {
+  setHeaderTitle('번표 생성 중');
+  setBreadcrumb([
+    { label: '홈', href: '../../index.html' },
+    { label: '주기 관리' },
+  ]);
+
+  const totalSeconds = 4;
+  const content = document.getElementById('mainContent');
+  content.innerHTML = `
+    <div class="flex flex-col items-center justify-center min-h-[calc(100vh-120px)] px-5">
+      <div class="w-20 h-20 border-4 border-schedule/20 border-t-schedule rounded-full spinner mb-8"></div>
+      <p class="text-[17px] font-semibold text-gray-800 mb-2" id="stepMessage">${GENERATION_STEPS[0]}</p>
+      <p class="text-[28px] font-bold text-schedule mb-1" id="countdownTime">${totalSeconds}초</p>
+      <p class="text-[13px] text-gray-400 mb-6">예상 남은 시간</p>
+      <div class="w-56 bg-schedule/15 rounded-full h-2">
+        <div id="genProgress" class="bg-schedule h-2 rounded-full transition-all duration-900 ease-linear" style="width: 0%"></div>
+      </div>
+    </div>
+  `;
+
+  let step = 0;
+  let remaining = totalSeconds;
+  state.generationInterval = setInterval(() => {
+    step++;
+    remaining -= 10;
+
+    const msgEl = document.getElementById('stepMessage');
+    const timeEl = document.getElementById('countdownTime');
+    const progressEl = document.getElementById('genProgress');
+
+    if (msgEl && step < GENERATION_STEPS.length) {
+      msgEl.textContent = GENERATION_STEPS[step];
+    }
+    if (timeEl) {
+      timeEl.textContent = remaining > 0 ? remaining + '초' : '거의 완료...';
+    }
+    if (progressEl) {
+      progressEl.style.width = Math.min(((totalSeconds - remaining) / totalSeconds) * 100, 100) + '%';
+    }
+
+    if (step >= GENERATION_STEPS.length) {
+      clearInterval(state.generationInterval);
+      state.generationInterval = null;
+      setTimeout(() => {
+        if (state.demoMode === 'success') {
+          showView('success');
+        } else {
+          showView('fail');
+        }
+      }, 300);
+    }
+  }, 1000);
+}
+
+// ==================== VIEW: SUCCESS ====================
+
+function renderSuccess() {
+  setHeaderTitle('번표 생성');
+  setBreadcrumb([
+    { label: '홈', href: '../../index.html' },
+    { label: '주기 관리', href: '#', onclick: "event.preventDefault(); showView('list'); return false;" },
+    { label: '번표 생성' }
+  ]);
+
+  // Update period status to generated
+  const period = getPeriodById(state.selectedPeriodId);
+  if (period) period.status = 'generated';
+
+  state.validationOpen = false;
+
+  const content = document.getElementById('mainContent');
+  content.innerHTML = `
+    <div class="px-5 pt-4 pb-6 space-y-6 fade-in">
+
+      <!-- Admin Note -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex gap-2">
+        <span class="material-icons-round text-[16px] text-amber-500 mt-0.5 shrink-0">sticky_note_2</span>
+        <p class="text-[13px] text-amber-800 leading-relaxed">번표가 성공적으로 생성됐습니다. Google Sheet에서 번표를 검토하고, 공정성 레포트로 배정 근거를 확인하세요.</p>
+      </div>
+
+      <!-- Success Header -->
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-emerald-50 rounded-full flex items-center justify-center scale-in shrink-0">
+          <span class="material-icons-round text-emerald-500 text-[28px]">check_circle</span>
+        </div>
+        <div>
+          <h2 class="text-[17px] font-bold text-gray-900">번표 생성 완료</h2>
+          <p class="text-[13px] text-gray-500">성공적으로 생성되었습니다 (소요시간: 4초)</p>
+        </div>
+      </div>
+
+      <!-- Google Sheet에서 번표 보기 -->
+      <button onclick="openPreviewTab('output')" class="w-full py-3.5 bg-sheets text-white text-[15px] font-semibold rounded-xl hover:bg-sheets-dark transition-colors flex items-center justify-center gap-2">
+        Google Sheet에서 번표 보기
+        <span class="material-icons-round text-[18px]">open_in_new</span>
+      </button>
+
+      <!-- 공정성 레포트 (새탭) -->
+      <button onclick="window.open('../../samples/report-march.html', '_blank')" class="w-full py-3.5 bg-xai text-white text-[15px] font-semibold rounded-xl hover:bg-xai-dark transition-colors flex items-center justify-center gap-2">
+        공정성 레포트 보기
+        <span class="material-icons-round text-[18px]">open_in_new</span>
+      </button>
+
+      <!-- 공정성 요약 -->
+      <div class="border border-xai/30 rounded-2xl overflow-hidden slide-up">
+        <div class="px-5 py-4 border-b border-gray-100">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="material-icons-round text-[18px] text-xai">assessment</span>
+            <h3 class="text-[15px] font-semibold text-gray-800">공정성 요약</h3>
+          </div>
+          <p class="text-[13px] text-gray-500">핵심 지표를 한눈에 확인하세요</p>
+        </div>
+
+        <div class="px-5 py-4 space-y-3">
+          <!-- 공정성 점수 -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 bg-emerald-50 rounded-lg flex items-center justify-center">
+                <span class="material-icons-round text-[14px] text-emerald-500">speed</span>
+              </div>
+              <span class="text-[14px] text-gray-600">공정성 점수</span>
+            </div>
+            <span class="text-[17px] font-bold text-emerald-600">87.3<span class="text-[13px] text-gray-400 font-normal ml-0.5">/ 100</span></span>
+          </div>
+
+          <!-- 필수 규칙 위반 -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 bg-emerald-50 rounded-lg flex items-center justify-center">
+                <span class="material-icons-round text-[14px] text-emerald-500">check_circle</span>
+              </div>
+              <span class="text-[14px] text-gray-600">필수 규칙(HC)</span>
+            </div>
+            <span class="text-[15px] font-semibold text-emerald-600">0건</span>
+          </div>
+
+          <!-- 원티드 반영률 -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 bg-emerald-50 rounded-lg flex items-center justify-center">
+                <span class="material-icons-round text-[14px] text-emerald-500">favorite</span>
+              </div>
+              <span class="text-[14px] text-gray-600">원티드 반영</span>
+            </div>
+            <span class="text-[15px] font-semibold text-gray-800">${WANTED_RATE}% <span class="text-[13px] text-gray-400 font-normal">(${WANTED_FULFILLED}/${DUMMY_WANTED.length})</span></span>
+          </div>
+
+          <!-- 총근무 편차 -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 bg-emerald-50 rounded-lg flex items-center justify-center">
+                <span class="material-icons-round text-[14px] text-emerald-500">balance</span>
+              </div>
+              <span class="text-[14px] text-gray-600">총근무 편차</span>
+            </div>
+            <span class="text-[15px] font-semibold text-gray-800">2일 <span class="text-[13px] text-gray-400 font-normal">(21~23)</span></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  `;
+}
+
+function toggleWantedAccordion() {
+  const panel = document.getElementById('wantedAccordion');
+  const arrow = document.getElementById('wantedArrow');
+  if (!panel) return;
+  const hidden = panel.classList.toggle('hidden');
+  if (arrow) arrow.style.transform = hidden ? '' : 'rotate(180deg)';
+}
+
+function toggleValidation() {
+  state.validationOpen = !state.validationOpen;
+  const content = document.getElementById('validationContent');
+  const chevron = document.getElementById('validationChevron');
+  if (state.validationOpen) {
+    content.classList.remove('hidden');
+    chevron.style.transform = 'rotate(180deg)';
+  } else {
+    content.classList.add('hidden');
+    chevron.style.transform = 'rotate(0deg)';
+  }
+}
+
+// ==================== VIEW: FAIL ====================
+
+function renderFail() {
+  setHeaderTitle('번표 생성');
+  setBreadcrumb([
+    { label: '홈', href: '../../index.html' },
+    { label: '주기 관리', href: '#', onclick: "event.preventDefault(); showView('list'); return false;" },
+    { label: '번표 생성' }
+  ]);
+
+  const content = document.getElementById('mainContent');
+  content.innerHTML = `
+    <div class="px-5 pt-4 pb-6 space-y-6 fade-in">
+
+      <!-- Admin Note -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex gap-2">
+        <span class="material-icons-round text-[16px] text-amber-500 mt-0.5 shrink-0">sticky_note_2</span>
+        <p class="text-[13px] text-amber-800 leading-relaxed">제약조건 충돌로 생성에 실패했습니다. 아래 원인을 확인하고 설정을 수정하거나 다시 시도하세요.</p>
+      </div>
+
+      <!-- Fail Icon -->
+      <div class="flex justify-center">
+        <div class="w-24 h-24 bg-red-50 rounded-full flex items-center justify-center scale-in">
+          <span class="material-icons-round text-red-500" style="font-size: 48px;">cancel</span>
+        </div>
+      </div>
+
+      <!-- Title -->
+      <div class="text-center">
+        <h2 class="text-[17px] font-bold text-gray-900 mb-1">번표 생성 실패</h2>
+        <p class="text-[14px] text-gray-500">조건을 만족하는 해를 찾을 수 없습니다</p>
+      </div>
+
+      <!-- Error Card -->
+      <div class="bg-red-50 border border-red-200 rounded-2xl px-5 py-4 slide-up">
+        <div class="flex items-start gap-3">
+          <span class="material-icons-round text-[20px] text-red-500 mt-0.5">error_outline</span>
+          <div class="flex-1">
+            <p class="text-[14px] font-medium text-red-800 mb-1">생성 불가</p>
+            <p class="text-[13px] text-red-600">제약조건을 만족하는 해를 찾을 수 없습니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Possible Causes -->
+      <div class="bg-white border border-gray-200 rounded-2xl px-5 py-4 slide-up" style="animation-delay: 0.1s;">
+        <h3 class="text-[13px] font-semibold text-gray-400 tracking-wider mb-3">가능한 원인</h3>
+        <ul class="space-y-2">
+          <li class="flex items-start gap-2 text-[14px] text-gray-700">
+            <span class="material-icons-round text-[16px] text-gray-400 mt-0.5">circle</span>
+            <span>고정 나이트 간 충돌</span>
+          </li>
+          <li class="flex items-start gap-2 text-[14px] text-gray-700">
+            <span class="material-icons-round text-[16px] text-gray-400 mt-0.5">circle</span>
+            <span>원티드 간 충돌이 너무 많음</span>
+          </li>
+          <li class="flex items-start gap-2 text-[14px] text-gray-700">
+            <span class="material-icons-round text-[16px] text-gray-400 mt-0.5">circle</span>
+            <span>인원 부족 (최소 30명 필요)</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="space-y-3 pt-2">
+        <button onclick="showView('generating')" class="w-full py-3.5 bg-schedule text-white text-[15px] font-semibold rounded-xl hover:bg-schedule-dark transition-colors">
+          다시 시도
+        </button>
+        <button onclick="showView('detail', state.selectedPeriodId)" class="w-full py-3.5 bg-white border-2 border-primary/30 text-primary text-[15px] font-semibold rounded-xl hover:bg-primary/5 transition-colors">
+          설정 수정
+        </button>
+      </div>
+
+    </div>
+  `;
+}
+
+// ==================== STATUS ACTIONS ====================
+
+function startAccepting() {
+  showConfirmAlert({
+    title: '원티드 접수를 시작하시겠습니까?',
+    message: '접수가 시작되면 간호사들이 원티드를 제출할 수 있어요',
+    confirmText: '시작',
+    confirmColor: 'bg-green-500 hover:bg-green-600',
+    onConfirm: () => {
+      const period = getPeriodById(state.selectedPeriodId);
+      period.status = 'accepting';
+      closeOverlay(() => {
+        showAlert({
+          icon: 'check_circle',
+          iconColor: 'text-green-500',
+          iconBg: 'bg-green-50',
+          title: '접수가 시작됐어요!',
+          message: '이제 간호사들이 원티드를 제출할 수 있습니다',
+          confirmText: '확인',
+          confirmColor: 'bg-primary hover:bg-primary/90',
+          onConfirm: () => closeOverlay(() => showView('detail', state.selectedPeriodId))
+        });
+      });
+    }
+  });
+}
+
+function closeAccepting() {
+  showConfirmAlert({
+    title: '원티드 접수를 마감하시겠습니까?',
+    message: '마감 후에는 간호사들이 더 이상 원티드를 제출할 수 없어요',
+    confirmText: '마감',
+    confirmColor: 'bg-amber-500 hover:bg-amber-600',
+    onConfirm: () => {
+      const period = getPeriodById(state.selectedPeriodId);
+      period.status = 'closed';
+      closeOverlay(() => {
+        showAlert({
+          icon: 'check_circle',
+          iconColor: 'text-amber-500',
+          iconBg: 'bg-amber-50',
+          title: '접수가 마감됐어요',
+          message: '이제 번표 생성을 진행할 수 있습니다',
+          confirmText: '확인',
+          confirmColor: 'bg-primary hover:bg-primary/90',
+          onConfirm: () => closeOverlay(() => showView('detail', state.selectedPeriodId))
+        });
+      });
+    }
+  });
+}
+
+// ==================== PREVIEW / UPLOAD ====================
+
+function openPreviewTab(section) {
+  const file = section === 'output' ? 'preview_output.html' : 'preview_input.html';
+  window.open('../../samples/' + file, '_blank');
+}
+
+function uploadExcel() {
+  showAlert({
+    icon: 'upload_file',
+    iconColor: 'text-sheets',
+    iconBg: 'bg-sheets/10',
+    title: '엑셀 업로드 완료',
+    message: 'input.xlsx가 업로드된 것으로 간주합니다.\n(데모: 샘플 데이터 적용)',
+    confirmText: '확인',
+    confirmColor: 'bg-sheets hover:bg-sheets-dark',
+    onConfirm: () => {
+      state.excelUploaded = true;
+      closeOverlay(() => showView('detail', state.selectedPeriodId));
+    }
+  });
+}
+
+function openGoogleSheet() {
+  openPreviewTab('output');
+}
+
+function openGoogleSheetPlaceholder(title) {
+  showAlert({
+    icon: 'open_in_new',
+    iconColor: 'text-primary',
+    iconBg: 'bg-primary/10',
+    title: title,
+    message: 'Google Sheet 연동 예정',
+    confirmText: '확인',
+    confirmColor: 'bg-primary hover:bg-primary/90',
+    onConfirm: () => closeOverlay()
+  });
+}
+
+// ==================== DEMO TOGGLE ====================
+
+function toggleDemoMode() {
+  state.demoMode = state.demoMode === 'success' ? 'fail' : 'success';
+  showModal(`데모 모드 변경: ${state.demoMode === 'success' ? '성공' : '실패'} 시나리오`);
+}
+
+// ==================== OVERLAY SYSTEM ====================
+
+function showOverlay(html, type = "alert") {
+  const container = document.getElementById("overlayContainer");
+  const bgClick = type === "bottomsheet" ? 'onclick="closeOverlay()"' : '';
+  container.innerHTML = `
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm z-10 overlay-enter" id="overlayBg" ${bgClick}></div>
+    <div class="absolute inset-0 z-20 ${type === 'alert' ? 'flex items-center justify-center px-10' : 'flex items-end'}" id="overlayContent">
+      ${html}
+    </div>
+  `;
+}
+
+function closeOverlay(callback) {
+  const bg = document.getElementById("overlayBg");
+  const content = document.getElementById("overlayContent");
+  if (bg) bg.classList.add("overlay-exit");
+  if (content) {
+    const sheet = content.querySelector(".bottom-sheet-enter");
+    if (sheet) sheet.classList.replace("bottom-sheet-enter", "bottom-sheet-exit");
+    const alert = content.querySelector(".alert-enter");
+    if (alert) alert.classList.add("overlay-exit");
+  }
+  setTimeout(() => {
+    document.getElementById("overlayContainer").innerHTML = "";
+    if (callback) callback();
+  }, 200);
+}
+
+// ==================== ALERT HELPERS ====================
+
+function showModal(message) {
+  const html = `
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[300px] overflow-hidden alert-enter" onclick="event.stopPropagation()">
+      <div class="px-6 pt-8 pb-4 text-center">
+        <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+          <span class="material-icons-round text-primary text-[28px]">info</span>
+        </div>
+        <p class="text-[15px] text-gray-800">${message}</p>
+      </div>
+      <div class="px-6 pb-6">
+        <button onclick="closeOverlay()" class="w-full py-3 rounded-xl text-[15px] font-semibold bg-primary text-white hover:bg-primary/90 transition-colors">확인</button>
+      </div>
+    </div>
+  `;
+  showOverlay(html, "alert");
+}
+
+function showConfirmAlert({ title, message, confirmText, confirmColor, onConfirm, cancelText = '취소' }) {
+  const html = `
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[300px] overflow-hidden alert-enter" onclick="event.stopPropagation()">
+      <div class="px-6 pt-8 pb-4 text-center">
+        <h3 class="text-[16px] font-semibold text-gray-900 mb-2">${title}</h3>
+        <p class="text-[13px] text-gray-500">${message}</p>
+      </div>
+      <div class="flex gap-3 px-6 pb-6">
+        <button onclick="closeOverlay()" class="flex-1 py-3 rounded-xl text-[15px] font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors">${cancelText}</button>
+        <button onclick="confirmAction()" class="flex-1 py-3 rounded-xl text-[15px] font-semibold ${confirmColor} text-white transition-colors">${confirmText}</button>
+      </div>
+    </div>
+  `;
+  window.currentConfirmAction = onConfirm;
+  showOverlay(html, "alert");
+}
+
+function confirmAction() {
+  if (window.currentConfirmAction) {
+    window.currentConfirmAction();
+    window.currentConfirmAction = null;
+  }
+}
+
+function showAlert({ icon, iconColor, iconBg, title, message, confirmText, confirmColor, onConfirm }) {
+  const html = `
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[300px] overflow-hidden alert-enter" onclick="event.stopPropagation()">
+      <div class="px-6 pt-8 pb-4 text-center">
+        <div class="w-14 h-14 ${iconBg} rounded-full flex items-center justify-center mx-auto mb-4">
+          <span class="material-icons-round ${iconColor} text-[28px]">${icon}</span>
+        </div>
+        <h3 class="text-[16px] font-semibold text-gray-900 mb-2">${title}</h3>
+        ${message ? `<p class="text-[13px] text-gray-500">${message}</p>` : ''}
+      </div>
+      <div class="px-6 pb-6">
+        <button onclick="confirmSimpleAlert()" class="w-full py-3 rounded-xl text-[15px] font-semibold ${confirmColor} text-white transition-colors">${confirmText}</button>
+      </div>
+    </div>
+  `;
+  window.currentSimpleAlertAction = onConfirm;
+  showOverlay(html, "alert");
+}
+
+function confirmSimpleAlert() {
+  if (window.currentSimpleAlertAction) {
+    window.currentSimpleAlertAction();
+    window.currentSimpleAlertAction = null;
+  }
+}
+
+// ==================== INIT ====================
+
+showView('list');
+</script>
+</body>
+</html>

@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>번표 원티드 - 원티드 제출</title>
+<link rel="stylesheet" href="../../assets/css/tailwind.css">
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', Roboto, sans-serif; }
+  .bottom-sheet-enter { animation: slideUp 0.3s ease-out; }
+  .bottom-sheet-exit { animation: slideDown 0.2s ease-in forwards; }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes slideDown { from { transform: translateY(0); } to { transform: translateY(100%); } }
+  .overlay-enter { animation: fadeIn 0.2s ease-out; }
+  .overlay-exit { animation: fadeOut 0.15s ease-in forwards; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+  .alert-enter { animation: scaleIn 0.25s ease-out; }
+  @keyframes scaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  select { background-image: none; }
+</style>
+</head>
+<body class="bg-gray-100 flex justify-center">
+<div id="app" class="w-[390px] min-h-screen bg-white relative flex flex-col">
+
+  <!-- Header -->
+  <div class="bg-primary text-white px-5 py-4 shrink-0 flex items-center justify-between">
+    <h1 class="text-[17px] font-semibold">번표 원티드</h1>
+    <a href="../../index.html" class="w-8 h-8 flex items-center justify-center -mr-1 hover:bg-white/10 rounded-lg transition-colors">
+      <span class="material-icons-round text-[20px]">home</span>
+    </a>
+  </div>
+
+  <!-- Breadcrumb -->
+  <div class="px-5 py-2 bg-gray-50 border-b border-gray-100">
+    <div class="flex items-center gap-1 text-[13px]">
+      <a href="../../index.html" class="text-gray-400 hover:text-gray-600">홈</a>
+      <span class="text-gray-300">›</span>
+      <span class="text-gray-600 font-medium">번표 원티드</span>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="flex-1 overflow-y-auto pb-6" id="mainContent">
+
+    <!-- 이번 주기 -->
+    <div class="px-5 pt-4 pb-3">
+      <h3 class="text-[13px] font-semibold text-gray-400 tracking-wider mb-2">이번 주기</h3>
+      <div class="bg-primary/5 border border-primary/15 rounded-xl px-4 py-3 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="material-icons-round text-[18px] text-primary">date_range</span>
+          <span class="text-[15px] font-semibold text-gray-800">2월 주기</span>
+          <span class="text-[13px] text-gray-500">2/1 (토) ~ 2/28 (금)</span>
+        </div>
+      </div>
+      <button onclick="window.open('../../samples/preview_input.html', '_blank')" class="w-full bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 flex items-center justify-center gap-2 hover:bg-emerald-100 transition-colors">
+        <span class="material-icons-round text-[16px] text-emerald-600">open_in_new</span>
+        <span class="text-[13px] font-semibold text-emerald-700">Google Sheet에서 전체 현황 보기</span>
+      </button>
+    </div>
+
+    <div class="px-5 pb-3">
+      <div class="border border-gray-200 rounded-xl overflow-hidden">
+        <button onclick="document.getElementById('priorityContent').classList.toggle('hidden'); document.getElementById('priorityChevron').classList.toggle('rotate-180')" class="w-full px-4 py-3 flex items-center gap-2 hover:bg-gray-50 transition-colors text-left">
+          <span class="material-icons-round text-[16px] text-gray-400">help_outline</span>
+          <span class="text-[13px] font-medium text-gray-600">어떤 우선순위로 처리되나요?</span>
+          <span id="priorityChevron" class="material-icons-round text-[18px] text-gray-400 ml-auto transition-transform duration-200">expand_more</span>
+        </button>
+        <div id="priorityContent" class="hidden border-t border-gray-200 px-4 py-3 bg-gray-50">
+          <table class="w-full text-[13px]">
+            <tbody>
+              <tr><td class="py-1.5 text-primary font-semibold w-12">1순위</td><td class="py-1.5 font-medium text-gray-700">장기휴가</td><td class="py-1.5 text-gray-400">연속 최대 14일</td></tr>
+              <tr><td class="py-1.5 text-primary font-semibold">2순위</td><td class="py-1.5 font-medium text-gray-700">공가</td><td class="py-1.5 text-gray-400">보수교육 등</td></tr>
+              <tr><td class="py-1.5 text-primary font-semibold">3순위</td><td class="py-1.5 font-medium text-gray-700">경가/생휴/수면OFF/특휴</td><td class="py-1.5 text-gray-400"></td></tr>
+              <tr><td class="py-1.5 text-primary font-semibold">4순위</td><td class="py-1.5 font-medium text-gray-700">여행</td><td class="py-1.5 text-gray-400">여행/가족행사</td></tr>
+              <tr><td class="py-1.5 text-primary font-semibold">5순위</td><td class="py-1.5 font-medium text-gray-700">연차</td><td class="py-1.5 text-gray-400">연차 휴가</td></tr>
+              <tr><td class="py-1.5 text-primary font-semibold">6순위</td><td class="py-1.5 font-medium text-gray-700">개인일정/기타</td><td class="py-1.5 text-gray-400"></td></tr>
+            </tbody>
+          </table>
+          <p class="text-[11px] text-gray-400 mt-2">숫자가 낮을수록 우선 반영됩니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nurse Selector -->
+    <div class="px-5 pb-3">
+      <h3 class="text-[13px] font-semibold text-gray-400 tracking-wider mb-2">내 이름</h3>
+      <div class="relative">
+        <select id="nurseSelect" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-[15px] font-medium appearance-none bg-white pr-10">
+        </select>
+        <span class="material-icons-round absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-[20px] pointer-events-none">expand_more</span>
+      </div>
+    </div>
+
+    <!-- Info: 주휴 -->
+    <div class="px-5 pb-3">
+      <h3 class="text-[13px] font-semibold text-gray-400 tracking-wider mb-2">내 주휴일</h3>
+      <div id="weeklyOffBox" class="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3"></div>
+    </div>
+
+    <!-- Info: 나이트 -->
+    <div class="px-5 pb-4">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-[13px] font-semibold text-gray-400 tracking-wider">내 나이트</h3>
+        <div id="nightExchangeBtn">
+          <button onclick="openNightExchange()" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary/10 text-[13px] text-primary font-semibold hover:bg-primary/20 active:bg-primary/25 transition-colors">
+            <span class="material-icons-round text-[16px]">swap_horiz</span>
+            나이트 교환
+          </button>
+        </div>
+      </div>
+      <div id="nightInfoBox" class="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3"></div>
+    </div>
+
+    <!-- Calendar -->
+    <div class="px-5 mb-5">
+      <h3 class="text-[13px] font-semibold text-gray-400 tracking-wider mb-2">쉬고 싶은 날을 눌러주세요</h3>
+      <!-- Day Headers -->
+      <div class="grid grid-cols-7 text-center mb-2">
+        <span class="text-[13px] font-medium text-red-400">일</span>
+        <span class="text-[13px] font-medium text-gray-500">월</span>
+        <span class="text-[13px] font-medium text-gray-500">화</span>
+        <span class="text-[13px] font-medium text-gray-500">수</span>
+        <span class="text-[13px] font-medium text-gray-500">목</span>
+        <span class="text-[13px] font-medium text-gray-500">금</span>
+        <span class="text-[13px] font-medium text-blue-400">토</span>
+      </div>
+      <!-- Calendar Grid -->
+      <div id="calendarGrid" class="grid grid-cols-7 gap-[2px]">
+      </div>
+    </div>
+
+    <!-- Milestone Legend -->
+    <div class="px-5 mb-4">
+      <div class="flex items-center gap-4 text-[11px] text-gray-400">
+        <div class="flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+          <span>3월 원티드 마감 (2/14)</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+          <span>3월 번표 발표 (2/22)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Request List -->
+    <div class="px-5">
+      <h3 class="text-[13px] font-semibold text-gray-400 tracking-wider mb-3">내가 신청한 내역</h3>
+      <div id="requestList">
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Overlays container -->
+  <div id="overlayContainer"></div>
+
+</div>
+
+<script>
+// ==================== DATA ====================
+
+// weeklyOff: 나이트 표준.xlsx 기준 교정 완료
+// fixedNights: 2월 플레이스홀더 (1월 패턴 기반 임시 배정, 실제 2월 데이터 필요)
+const NURSES = [
+  { id:1, name:"김민준", role:"시니어", weeklyOff:"금", fixedNights:[3,4,10,11,17] },
+  { id:2, name:"이서연", role:"탑시니어", weeklyOff:"목", fixedNights:[3,4,10,11,17] },
+  { id:3, name:"박도윤", role:"시니어", weeklyOff:"수", fixedNights:[3,4,5,17,18,19] },
+  { id:4, name:"최지우", role:"시니어", weeklyOff:"화", fixedNights:[10,11,12,24,25,26] },
+  { id:5, name:"정예은", role:"탑시니어", weeklyOff:"월", fixedNights:[7,8,9,24,25] },
+  { id:6, name:"조서준", role:"시니어", weeklyOff:"일", fixedNights:[3,4,14,15,16] },
+  { id:7, name:"강하은", role:"시니어", weeklyOff:"토", fixedNights:[3,4,10,11,17] },
+  { id:8, name:"윤수아", role:"시니어", weeklyOff:"토", fixedNights:[7,8,9,21,22] },
+  { id:9, name:"장민서", role:"시니어", weeklyOff:"금", fixedNights:[7,8,14,15,16] },
+  { id:10, name:"임하윤", role:"시니어", weeklyOff:"목", fixedNights:[5,6,7,19,20,21] },
+  { id:11, name:"한시우", role:"일반", weeklyOff:"수", fixedNights:[17,18,19,24,25,26] },
+  { id:12, name:"오지안", role:"일반", weeklyOff:"화", fixedNights:[10,11,12,24,25,26] },
+  { id:13, name:"서예린", role:"시니어", weeklyOff:"월", fixedNights:[3,4,17,18,22,23,24] },
+  { id:14, name:"신윤호", role:"일반", weeklyOff:"일", fixedNights:[7,8,14,15,16,26,27,28] },
+  { id:15, name:"권서현", role:"일반", weeklyOff:"토", fixedNights:[7,8,21,22] },
+  { id:16, name:"황지훈", role:"임산부", weeklyOff:"금", fixedNights:[] },
+  { id:17, name:"안소율", role:"일반", weeklyOff:"목", fixedNights:[5,6,7,19,20,21] },
+  { id:18, name:"송다은", role:"일반", weeklyOff:"수", fixedNights:[5,6,7,10,11,12] },
+  { id:19, name:"류준서", role:"일반", weeklyOff:"화", fixedNights:[3,4,5,10,11,24,25,26] },
+  { id:20, name:"홍수빈", role:"일반", weeklyOff:"월", fixedNights:[3,4,14,15,16,27,28] },
+  { id:21, name:"김채원", role:"일반", weeklyOff:"일", fixedNights:[3,14,15,26,27,28] },
+  { id:22, name:"이도현", role:"일반", weeklyOff:"토", fixedNights:[7,8,14,15,16] },
+  { id:23, name:"강유진", role:"신규(남)", weeklyOff:"토", fixedNights:[19,20,21,26,27,28] },
+  { id:24, name:"최하린", role:"일반", weeklyOff:"목", fixedNights:[12,13,24,25,26] },
+  { id:25, name:"정우진", role:"임산부", weeklyOff:"목", fixedNights:[] },
+  { id:26, name:"강민지", role:"일반", weeklyOff:"수", fixedNights:[5,6,7,12,13,17,18,19] },
+  { id:27, name:"조유나", role:"일반", weeklyOff:"화", fixedNights:[10,11,12,24,25,26] },
+  { id:28, name:"윤서진", role:"일반", weeklyOff:"월", fixedNights:[7,8,10,14,15,27,28] },
+  { id:29, name:"장예준", role:"일반", weeklyOff:"일", fixedNights:[3,22,23,27,28] },
+  { id:30, name:"임수현", role:"일반", weeklyOff:"토", fixedNights:[14,15,16,21,22,23] },
+  { id:31, name:"한지후", role:"일반(남)", weeklyOff:"금", fixedNights:[12,13,14,21,22] },
+  { id:32, name:"오서영", role:"일반(남)", weeklyOff:"목", fixedNights:[5,6,19,20,21,26,27] },
+  { id:33, name:"서민준", role:"일반", weeklyOff:"수", fixedNights:[10,11,12,17,18,19] },
+  { id:34, name:"신채은", role:"일반", weeklyOff:"수", fixedNights:[5,6,12,13,26,27] },
+  { id:35, name:"권도훈", role:"일반", weeklyOff:"화", fixedNights:[3,4,5,10,11,12] },
+  { id:36, name:"황서윤", role:"일반", weeklyOff:"월", fixedNights:[3,4,14,15,16,22,23,24] },
+  { id:37, name:"안지율", role:"일반", weeklyOff:"일", fixedNights:[7,8,9,21,22,23] },
+  { id:38, name:"송하늘", role:"일반", weeklyOff:"토", fixedNights:[7,8,14,15,16] },
+  { id:39, name:"류민서", role:"일반", weeklyOff:"금", fixedNights:[5,6,26,27,28] },
+  { id:40, name:"홍준영", role:"일반", weeklyOff:"목", fixedNights:[5,6,12,13] },
+  { id:41, name:"김서우", role:"신규", weeklyOff:"수", fixedNights:[5,6,19,20,24,25,26] },
+  { id:42, name:"이하준", role:"신규", weeklyOff:"화", fixedNights:[3,4,5,24,25,26] },
+  { id:43, name:"박채린", role:"신규", weeklyOff:"화", fixedNights:[10,11,12,17,18,19] },
+  { id:44, name:"최민혁", role:"일반", weeklyOff:"월", fixedNights:[3,4,17,18,22,23,24] },
+  { id:45, name:"정서윤", role:"신규(남)", weeklyOff:"일", fixedNights:[7,8,14,15,16,27,28] },
+  { id:46, name:"강유진", role:"일반", weeklyOff:"토", fixedNights:[7,8,21,22,23] },
+  { id:47, name:"조하늘", role:"신규", weeklyOff:"일", fixedNights:[] },
+  { id:48, name:"윤민재", role:"신규", weeklyOff:"금", fixedNights:[] },
+  { id:49, name:"박지민", role:"일반", weeklyOff:"금", fixedNights:[19,20,21,26,27,28] },
+];
+
+const REASONS = [
+  { code:"longterm", label:"장기휴가", desc:"연속 최대 14일", priority:1, hasDetail:true },
+  { code:"gongga", label:"공가", desc:"보수교육 등 공적 사유", priority:2 },
+  { code:"gyeongga", label:"경가", desc:"경조사 휴가", priority:3, hasDetail:true },
+  { code:"saenghyu", label:"생휴", desc:"생리휴가", priority:3 },
+  { code:"sleep", label:"수면OFF", desc:"나이트 후 수면 보장", priority:3, subOptions:["11월","12월","1월"] },
+  { code:"special", label:"특휴", desc:"특별휴가", priority:3, subOptions:["특1","특2"] },
+  { code:"travel", label:"여행", desc:"여행 · 가족행사", priority:4, hasDetail:true },
+  { code:"annual", label:"연차", desc:"연차 휴가", priority:5 },
+  { code:"personal", label:"개인일정", desc:"개인 사정", priority:6, hasDetail:true },
+  { code:"etc", label:"기타", desc:"기타 사유", priority:6, hasDetail:true },
+];
+
+const DAY_NAMES = ["일","월","화","수","목","금","토"];
+const YEAR = 2025;
+const MONTH = 2; // February
+const DAYS_IN_MONTH = 28;
+const FIRST_DAY_OF_WEEK = 6; // Saturday (0=Sun)
+
+// 다음 주기 마일스톤 (빨간점 표시)
+const MILESTONES = [
+  { day: 14, label: "3월 원티드 마감" },
+  { day: 22, label: "3월 번표 발표" },
+];
+
+// ==================== STATE ====================
+
+let state = {
+  selectedNurseId: 7, // 강하은 default
+  wantedEntries: {
+    // Pre-populated demo data (matches period-manage DUMMY_WANTED)
+    7:  [{ day: 14, reasonCode: "travel", reasonLabel: "여행", subOption: null, detail: null }],
+    4:  [{ day: 8, reasonCode: "saenghyu", reasonLabel: "생휴", subOption: null, detail: null }],
+    21: [{ day: 21, reasonCode: "annual", reasonLabel: "연차", subOption: null, detail: null }],
+    8:  [{ day: 3, reasonCode: "personal", reasonLabel: "개인일정", subOption: null, detail: null }],
+    6:  [{ day: 17, reasonCode: "gongga", reasonLabel: "공가", subOption: null, detail: null }],
+    9:  [{ day: 25, reasonCode: "sleep", reasonLabel: "수면OFF", subOption: "12월", detail: null }],
+    13: [{ day: 10, reasonCode: "special", reasonLabel: "특휴", subOption: "특1", detail: null }],
+    49: [
+      { day: 10, reasonCode: "longterm", reasonLabel: "장기휴가", subOption: null, detail: null },
+      { day: 11, reasonCode: "longterm", reasonLabel: "장기휴가", subOption: null, detail: null },
+      { day: 12, reasonCode: "longterm", reasonLabel: "장기휴가", subOption: null, detail: null },
+      { day: 13, reasonCode: "longterm", reasonLabel: "장기휴가", subOption: null, detail: null },
+      { day: 14, reasonCode: "longterm", reasonLabel: "장기휴가", subOption: null, detail: null },
+      { day: 15, reasonCode: "longterm", reasonLabel: "장기휴가", subOption: null, detail: null },
+      { day: 16, reasonCode: "longterm", reasonLabel: "장기휴가", subOption: null, detail: null },
+    ],
+    31: [{ day: 20, reasonCode: "gongga", reasonLabel: "공가", subOption: null, detail: null }],
+    34: [{ day: 8, reasonCode: "gongga", reasonLabel: "공가", subOption: null, detail: null }],
+    16: [{ day: 12, reasonCode: "saenghyu", reasonLabel: "산전", subOption: null, detail: null }],
+    22: [{ day: 15, reasonCode: "personal", reasonLabel: "개인일정", subOption: null, detail: null }],
+    17: [{ day: 22, reasonCode: "travel", reasonLabel: "여행", subOption: null, detail: null }],
+    43: [{ day: 5, reasonCode: "saenghyu", reasonLabel: "생휴", subOption: null, detail: null }],
+  },
+  nightExchanges: {}, // { nurseId: [ { fromDay, toDay, partnerName } ] }
+};
+
+// ==================== UTILITIES ====================
+
+function getSelectedNurse() {
+  return NURSES.find(n => n.id === state.selectedNurseId);
+}
+
+function getNurseEffectiveNights(nurse) {
+  let nights = [...nurse.fixedNights];
+  const exchanges = state.nightExchanges[nurse.id] || [];
+  for (const ex of exchanges) {
+    nights = nights.filter(d => d !== ex.fromDay);
+    nights.push(ex.toDay);
+  }
+  return nights.sort((a,b) => a-b);
+}
+
+function getNightRecoveryDays(nurse) {
+  const nights = getNurseEffectiveNights(nurse);
+  const recoveryDays = [];
+  for (let i = 0; i < nights.length; i++) {
+    const nightDay = nights[i];
+    const nextNight = nights[i + 1];
+    const isBlockEnd = !nextNight || nextNight !== nightDay + 1;
+    if (isBlockEnd) {
+      const r1 = nightDay + 1;
+      const r2 = nightDay + 2;
+      if (r1 <= DAYS_IN_MONTH) recoveryDays.push(r1);
+      if (r2 <= DAYS_IN_MONTH) recoveryDays.push(r2);
+    }
+  }
+  return [...new Set(recoveryDays)];
+}
+
+// HC 검증: 나이트 배열이 제약조건을 만족하는지 확인
+function checkNightConstraints(nights, nurse) {
+  const weeklyOffDays = getWeeklyOffDays(nurse.weeklyOff);
+
+  // HC-8b: 주휴일에 나이트 불가
+  for (const d of nights) {
+    if (weeklyOffDays.includes(d)) {
+      return `${d}일은 주휴일이라 나이트 근무가 불가합니다`;
+    }
+  }
+
+  // HC-3a: 연속 나이트 3일 초과 불가
+  for (let i = 0; i < nights.length; i++) {
+    let consecutive = 1;
+    let j = i;
+    while (j + 1 < nights.length && nights[j+1] === nights[j] + 1) {
+      consecutive++;
+      j++;
+    }
+    if (consecutive > 3) {
+      return `${nights[i]}~${nights[j]}일 나이트 연속 ${consecutive}일 (최대 3일)`;
+    }
+  }
+
+  // HC-3b: N 블록 종료 후 2일 회복 필요
+  for (let i = 0; i < nights.length; i++) {
+    const isBlockEnd = !nights[i+1] || nights[i+1] !== nights[i] + 1;
+    if (isBlockEnd) {
+      const r2 = nights[i] + 2;
+      if (r2 <= DAYS_IN_MONTH && nights.includes(r2)) {
+        return `${nights[i]}일 나이트 후 회복 2일이 필요한데 ${r2}일에 나이트가 있습니다`;
+      }
+    }
+  }
+
+  return null; // 통과
+}
+
+// 나이트 교환 검증: 양쪽 모두 HC 통과하는지 확인
+function validateNightExchange(nurseId, partnerId, fromDay, toDay) {
+  const nurse = NURSES.find(n => n.id === nurseId);
+  const partner = NURSES.find(n => n.id === partnerId);
+
+  // 나의 교환 후 나이트 시뮬레이션
+  let myNights = getNurseEffectiveNights(nurse);
+  myNights = myNights.filter(d => d !== fromDay);
+  myNights.push(toDay);
+  myNights.sort((a,b) => a-b);
+
+  const myCheck = checkNightConstraints(myNights, nurse);
+  if (myCheck) return `내 스케줄: ${myCheck}`;
+
+  // 상대 교환 후 나이트 시뮬레이션
+  let partnerNights = getNurseEffectiveNights(partner);
+  partnerNights = partnerNights.filter(d => d !== toDay);
+  partnerNights.push(fromDay);
+  partnerNights.sort((a,b) => a-b);
+
+  const partnerCheck = checkNightConstraints(partnerNights, partner);
+  if (partnerCheck) return `${partner.name}님 스케줄: ${partnerCheck}`;
+
+  return null; // 양쪽 모두 통과
+}
+
+function getWeeklyOffDays(weeklyOff) {
+  const dayIndex = DAY_NAMES.indexOf(weeklyOff);
+  if (dayIndex === -1) return [];
+  const days = [];
+  for (let d = 1; d <= DAYS_IN_MONTH; d++) {
+    const date = new Date(YEAR, MONTH - 1, d);
+    if (date.getDay() === dayIndex) days.push(d);
+  }
+  return days;
+}
+
+function getDayOfWeek(day) {
+  return new Date(YEAR, MONTH - 1, day).getDay();
+}
+
+function getDayName(day) {
+  return DAY_NAMES[getDayOfWeek(day)];
+}
+
+function formatDate(day) {
+  return `2월 ${day}일 (${getDayName(day)})`;
+}
+
+function getDayTextColor(day) {
+  const dow = getDayOfWeek(day);
+  if (dow === 0) return "text-red-400";
+  if (dow === 6) return "text-blue-400";
+  return "";
+}
+
+function getWantedEntries(nurseId) {
+  return state.wantedEntries[nurseId] || [];
+}
+
+function addWantedEntry(nurseId, entry) {
+  if (!state.wantedEntries[nurseId]) state.wantedEntries[nurseId] = [];
+  state.wantedEntries[nurseId].push(entry);
+  state.wantedEntries[nurseId].sort((a,b) => a.day - b.day);
+}
+
+function removeWantedEntry(nurseId, day) {
+  if (!state.wantedEntries[nurseId]) return;
+  state.wantedEntries[nurseId] = state.wantedEntries[nurseId].filter(e => e.day !== day);
+}
+
+function updateWantedEntry(nurseId, day, updates) {
+  const entries = state.wantedEntries[nurseId] || [];
+  const entry = entries.find(e => e.day === day);
+  if (entry) Object.assign(entry, updates);
+}
+
+function getFilteredReasons(nurse) {
+  const isMale = nurse.role === "일반(남)" || nurse.role === "신규(남)";
+  return REASONS.filter(r => {
+    if (isMale && r.code === "saenghyu") return false;
+    return true;
+  });
+}
+
+// ==================== RENDER ====================
+
+function renderNurseSelect() {
+  const select = document.getElementById("nurseSelect");
+  const sorted = [...NURSES].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  select.innerHTML = sorted.map(n =>
+    `<option value="${n.id}" ${n.id === state.selectedNurseId ? 'selected' : ''}>${n.name} (${n.role})</option>`
+  ).join("");
+}
+
+function renderInfoBox() {
+  const nurse = getSelectedNurse();
+  const nights = getNurseEffectiveNights(nurse);
+  const weeklyOffDays = getWeeklyOffDays(nurse.weeklyOff);
+
+  // 주휴 컴포넌트
+  const weeklyOffBox = document.getElementById("weeklyOffBox");
+  weeklyOffBox.innerHTML = `
+    <div class="flex items-center gap-2">
+      <span class="material-icons-round text-[16px] text-gray-400">event_busy</span>
+      <span class="text-[13px] text-gray-600">매주 <span class="font-semibold text-gray-800">${nurse.weeklyOff}요일</span>에 쉬어요</span>
+      <span class="text-[13px] text-gray-400 ml-1">(${weeklyOffDays.map(d => `${d}일`).join(", ")})</span>
+    </div>
+  `;
+
+  // 나이트 컴포넌트
+  const nightBox = document.getElementById("nightInfoBox");
+  if (nights.length === 0) {
+    nightBox.innerHTML = `
+      <div class="flex items-center gap-2">
+        <span class="material-icons-round text-[16px] text-gray-400">nights_stay</span>
+        <span class="text-[13px] text-gray-500">배정된 나이트가 없어요</span>
+      </div>
+    `;
+  } else {
+    nightBox.innerHTML = `
+      <div class="flex items-center gap-2 mb-3">
+        <span class="material-icons-round text-[16px] text-emerald-500">nights_stay</span>
+        <span class="text-[13px] text-gray-600">이번 달 나이트 <span class="font-semibold text-gray-800">${nights.length}일</span></span>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        ${nights.map(d => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[13px] font-medium text-emerald-700">2/${d}<span class="text-emerald-400">${getDayName(d)}</span></span>`).join("")}
+      </div>
+    `;
+  }
+
+  // Hide night exchange button if no fixed nights
+  const btn = document.getElementById("nightExchangeBtn");
+  btn.style.display = nurse.fixedNights.length === 0 ? "none" : "flex";
+}
+
+function renderCalendar() {
+  const nurse = getSelectedNurse();
+  const nights = getNurseEffectiveNights(nurse);
+  const weeklyOffDays = getWeeklyOffDays(nurse.weeklyOff);
+  const recoveryDays = getNightRecoveryDays(nurse);
+  const entries = getWantedEntries(nurse.id);
+  const grid = document.getElementById("calendarGrid");
+
+  let html = "";
+
+  // Empty cells before first day
+  for (let i = 0; i < FIRST_DAY_OF_WEEK; i++) {
+    html += `<div class="aspect-square"></div>`;
+  }
+
+  for (let d = 1; d <= DAYS_IN_MONTH; d++) {
+    const isNight = nights.includes(d);
+    const isWeeklyOff = weeklyOffDays.includes(d) && !isNight; // N takes priority
+    const isRecovery = recoveryDays.includes(d) && !isNight && !isWeeklyOff;
+    const entry = entries.find(e => e.day === d);
+    const dayColor = getDayTextColor(d);
+    const milestone = MILESTONES.find(m => m.day === d);
+    const dot = milestone ? `<span class="w-1 h-1 rounded-full bg-red-500 mt-0.5" title="${milestone.label}"></span>` : '';
+
+    if (isNight) {
+      html += `<div class="aspect-square bg-emerald-50 border border-emerald-200 rounded-lg flex flex-col items-center justify-center">
+        <span class="text-[13px] text-emerald-400">${d}</span>
+        <span class="text-[11px] font-semibold text-emerald-600 mt-0.5">N</span>
+        ${dot}
+      </div>`;
+    } else if (isWeeklyOff) {
+      html += `<div class="aspect-square bg-gray-100 border border-gray-200 rounded-lg flex flex-col items-center justify-center">
+        <span class="text-[13px] text-gray-400">${d}</span>
+        <span class="text-[11px] font-semibold text-gray-500 mt-0.5">주</span>
+        ${dot}
+      </div>`;
+    } else if (isRecovery) {
+      html += `<div class="aspect-square bg-violet-50 border border-violet-200 rounded-lg flex flex-col items-center justify-center" title="나이트 회복 OFF (자동)">
+        <span class="text-[13px] text-violet-400">${d}</span>
+        <span class="text-[11px] font-semibold text-violet-500 mt-0.5">OFF</span>
+        ${dot}
+      </div>`;
+    } else if (entry) {
+      html += `<div class="aspect-square bg-primary/10 border-2 border-primary/30 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-primary/15 transition-colors" onclick="openEditSheet(${d})">
+        <span class="text-[13px] font-medium ${dayColor || 'text-primary'}">${d}</span>
+        <span class="text-[11px] font-semibold text-primary mt-0.5 truncate max-w-full px-1">${entry.reasonLabel}</span>
+        ${dot}
+      </div>`;
+    } else {
+      html += `<div class="aspect-square border border-gray-200 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 active:bg-gray-100 transition-colors" onclick="openNewSheet(${d})">
+        <span class="text-[13px] ${dayColor}">${d}</span>
+        ${dot}
+      </div>`;
+    }
+  }
+
+  // Trailing empty cells
+  const totalCells = FIRST_DAY_OF_WEEK + DAYS_IN_MONTH;
+  const remainder = totalCells % 7;
+  if (remainder > 0) {
+    for (let i = 0; i < 7 - remainder; i++) {
+      html += `<div class="aspect-square"></div>`;
+    }
+  }
+
+  grid.innerHTML = html;
+}
+
+function renderRequestList() {
+  const nurse = getSelectedNurse();
+  const entries = getWantedEntries(nurse.id);
+  const exchanges = state.nightExchanges[nurse.id] || [];
+  const list = document.getElementById("requestList");
+
+  if (entries.length === 0 && exchanges.length === 0) {
+    list.innerHTML = `<div class="text-center py-8 text-[14px] text-gray-400">아직 신청한 내역이 없어요.<br>위 캘린더에서 원하는 날짜를 눌러보세요!</div>`;
+    return;
+  }
+
+  // Build unified list: wanted entries + night exchanges, sorted by day
+  const items = [];
+  for (const e of entries) {
+    items.push({ type: "wanted", day: e.day, data: e });
+  }
+  for (let i = 0; i < exchanges.length; i++) {
+    const ex = exchanges[i];
+    items.push({ type: "exchange", day: ex.fromDay, data: ex, index: i });
+  }
+  items.sort((a, b) => a.day - b.day);
+
+  list.innerHTML = items.map(item => {
+    if (item.type === "wanted") {
+      const e = item.data;
+      return `
+        <div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-primary/10 rounded-lg flex items-center justify-center">
+              <span class="text-[13px] font-semibold text-primary">${e.day}</span>
+            </div>
+            <div>
+              <p class="text-[14px] font-medium text-gray-800">${formatDate(e.day)}</p>
+              <p class="text-[13px] text-gray-500">${e.reasonLabel}${e.subOption ? ' ('+e.subOption+')' : ''}${e.detail ? ' - '+e.detail : ''}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="openEditSheet(${e.day})" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors">
+              <span class="material-icons-round text-[18px] text-gray-400">edit</span>
+            </button>
+            <button onclick="openDeleteConfirm(${e.day})" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors">
+              <span class="material-icons-round text-[18px] text-gray-400">close</span>
+            </button>
+          </div>
+        </div>`;
+    } else {
+      const ex = item.data;
+      return `
+        <div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-emerald-50 rounded-lg flex items-center justify-center">
+              <span class="material-icons-round text-[16px] text-emerald-600">swap_horiz</span>
+            </div>
+            <div>
+              <p class="text-[14px] font-medium text-gray-800">${formatDate(ex.fromDay)} → ${formatDate(ex.toDay)}</p>
+              <p class="text-[13px] text-gray-500">${ex.partnerName}님과 나이트 교환</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full font-medium">확인됨</span>
+            <button onclick="deleteNightExchange(${item.index})" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors">
+              <span class="material-icons-round text-[18px] text-gray-400">close</span>
+            </button>
+          </div>
+        </div>`;
+    }
+  }).join("");
+}
+
+function renderAll() {
+  renderInfoBox();
+  renderCalendar();
+  renderRequestList();
+}
+
+// ==================== OVERLAY SYSTEM ====================
+
+function showOverlay(html, type = "bottomsheet") {
+  const container = document.getElementById("overlayContainer");
+  const bgClick = type === "bottomsheet" ? 'onclick="closeOverlay()"' : '';
+  container.innerHTML = `
+    <div class="absolute inset-0 bg-black/40 z-10 overlay-enter" id="overlayBg" ${bgClick}></div>
+    <div class="absolute inset-0 z-20 ${type === 'alert' ? 'flex items-center justify-center px-10' : 'flex items-end'}" id="overlayContent">
+      ${html}
+    </div>
+  `;
+}
+
+function closeOverlay(callback) {
+  const bg = document.getElementById("overlayBg");
+  const content = document.getElementById("overlayContent");
+  if (bg) bg.classList.add("overlay-exit");
+  if (content) {
+    const sheet = content.querySelector(".bottom-sheet-enter");
+    if (sheet) sheet.classList.replace("bottom-sheet-enter", "bottom-sheet-exit");
+    const alert = content.querySelector(".alert-enter");
+    if (alert) alert.classList.add("overlay-exit");
+  }
+  setTimeout(() => {
+    document.getElementById("overlayContainer").innerHTML = "";
+    if (callback) callback();
+  }, 200);
+}
+
+// ==================== NEW ENTRY BOTTOM SHEET ====================
+
+function openNewSheet(day) {
+  const nurse = getSelectedNurse();
+  const reasons = getFilteredReasons(nurse);
+
+  const html = `
+    <div class="w-full bg-white rounded-t-[20px] shadow-2xl flex flex-col bottom-sheet-enter" style="max-height:85vh;" onclick="event.stopPropagation()">
+      <div class="flex justify-center pt-3 pb-2 shrink-0">
+        <div class="w-10 h-1 bg-gray-300 rounded-full"></div>
+      </div>
+      <div class="text-center pb-1 px-5 shrink-0">
+        <h2 class="text-[17px] font-semibold text-gray-900">${formatDate(day)}</h2>
+      </div>
+      <div class="px-5 pb-3 shrink-0">
+        <p class="text-[13px] text-gray-500 text-center">이 날 쉬고 싶은 이유를 골라주세요</p>
+      </div>
+      <div class="px-5 overflow-y-auto flex-1 pb-2" id="reasonList">
+        <div class="space-y-2">
+          ${reasons.map((r, i) => `
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+              <input type="radio" name="reason" value="${r.code}" class="w-4 h-4 text-primary accent-primary">
+              <span class="text-[14px] text-gray-700">${r.label}</span><span class="text-[12px] text-gray-400 ml-1">${r.desc}</span>
+            </label>
+          `).join("")}
+        </div>
+        <div id="subOptionArea" class="mt-3 hidden"></div>
+        <div id="detailArea" class="mt-3 hidden"></div>
+      </div>
+      <div class="px-5 pt-3 pb-2 border-t border-gray-100 shrink-0">
+        <label class="text-[13px] font-semibold text-gray-700 mb-2 block">개인 코드를 입력해주세요</label>
+        <input type="password" id="newEntryCode" placeholder="0000을 입력해주세요"
+               class="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] text-center tracking-widest focus:outline-none focus:border-primary transition-colors">
+        <p id="newEntryCodeError" class="text-[12px] text-red-500 mt-1 hidden">코드가 틀렸습니다</p>
+      </div>
+      <div class="flex gap-3 px-5 py-4 shrink-0">
+        <button onclick="closeOverlay()" class="flex-1 py-3.5 rounded-xl text-[15px] font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors">취소</button>
+        <button onclick="confirmNewEntry(${day})" id="confirmBtn" class="flex-1 py-3.5 rounded-xl text-[15px] font-semibold bg-primary text-white hover:bg-primary/90 transition-colors opacity-50 pointer-events-none">확인</button>
+      </div>
+    </div>
+  `;
+  showOverlay(html, "bottomsheet");
+
+  // Listen for radio changes
+  setTimeout(() => {
+    document.querySelectorAll('input[name="reason"]').forEach(radio => {
+      radio.addEventListener("change", () => {
+        const code = radio.value;
+        const reason = REASONS.find(r => r.code === code);
+        const btn = document.getElementById("confirmBtn");
+        btn.classList.remove("opacity-50", "pointer-events-none");
+
+        // Sub options
+        const subArea = document.getElementById("subOptionArea");
+        if (reason.subOptions) {
+          subArea.innerHTML = `
+            <p class="text-[13px] font-medium text-gray-600 mb-2">${reason.code === 'sleep' ? '몇 월 수면OFF인가요?' : '어떤 특휴인가요?'}</p>
+            <div class="flex gap-2">
+              ${reason.subOptions.map(opt => `
+                <label class="flex-1 text-center py-2 rounded-lg border border-gray-200 cursor-pointer text-[13px] has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:checked]:text-primary hover:bg-gray-50 transition-colors">
+                  <input type="radio" name="subOption" value="${opt}" class="hidden">
+                  ${opt}
+                </label>
+              `).join("")}
+            </div>
+          `;
+          subArea.classList.remove("hidden");
+        } else {
+          subArea.innerHTML = "";
+          subArea.classList.add("hidden");
+        }
+
+        // Detail input
+        const detailArea = document.getElementById("detailArea");
+        if (reason.hasDetail) {
+          detailArea.innerHTML = `
+            <input type="text" id="detailInput" placeholder="자세한 이유가 있다면 적어주세요" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] focus:outline-none focus:border-primary transition-colors">
+          `;
+          detailArea.classList.remove("hidden");
+        } else {
+          detailArea.innerHTML = "";
+          detailArea.classList.add("hidden");
+        }
+      });
+    });
+  }, 50);
+}
+
+function confirmNewEntry(day) {
+  const selected = document.querySelector('input[name="reason"]:checked');
+  if (!selected) return;
+
+  // 개인 코드 검증
+  const codeInput = document.getElementById('newEntryCode');
+  const codeError = document.getElementById('newEntryCodeError');
+  if (codeInput.value !== '0000') {
+    codeError.classList.remove('hidden');
+    codeInput.classList.add('border-red-400');
+    codeInput.focus();
+    return;
+  }
+
+  const code = selected.value;
+  const reason = REASONS.find(r => r.code === code);
+  const subOption = document.querySelector('input[name="subOption"]:checked')?.value || null;
+  const detail = document.getElementById("detailInput")?.value || null;
+
+  const entry = {
+    day,
+    reasonCode: code,
+    reasonLabel: reason.label,
+    subOption,
+    detail
+  };
+
+  addWantedEntry(state.selectedNurseId, entry);
+
+  closeOverlay(() => {
+    showRegisterAlert(entry);
+  });
+}
+
+// ==================== REGISTER ALERT ====================
+
+function showRegisterAlert(entry) {
+  const html = `
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[300px] overflow-hidden alert-enter" onclick="event.stopPropagation()">
+      <div class="px-6 pt-8 pb-4 text-center">
+        <div class="w-14 h-14 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-4">
+          <span class="material-icons-round text-green-500 text-[28px]">check_circle</span>
+        </div>
+        <h3 class="text-[16px] font-semibold text-gray-900 mb-3">OFF 신청이 완료됐어요!</h3>
+        <div class="bg-gray-50 rounded-xl px-4 py-3">
+          <p class="text-[13px] text-gray-600">${formatDate(entry.day)} - ${entry.reasonLabel}${entry.subOption ? ' ('+entry.subOption+')' : ''}</p>
+        </div>
+      </div>
+      <div class="px-6 pb-6">
+        <button onclick="closeOverlay(() => renderAll())" class="w-full py-3 rounded-xl text-[15px] font-semibold bg-primary text-white hover:bg-primary/90 transition-colors">확인</button>
+      </div>
+    </div>
+  `;
+  showOverlay(html, "alert");
+}
+
+// ==================== EDIT BOTTOM SHEET ====================
+
+function openEditSheet(day) {
+  const nurse = getSelectedNurse();
+  const reasons = getFilteredReasons(nurse);
+  const entries = getWantedEntries(nurse.id);
+  const entry = entries.find(e => e.day === day);
+  if (!entry) return;
+
+  const html = `
+    <div class="w-full bg-white rounded-t-[20px] shadow-2xl flex flex-col bottom-sheet-enter" style="max-height:85vh;" onclick="event.stopPropagation()">
+      <div class="flex justify-center pt-3 pb-2 shrink-0">
+        <div class="w-10 h-1 bg-gray-300 rounded-full"></div>
+      </div>
+      <div class="text-center pb-1 px-5 shrink-0">
+        <h2 class="text-[17px] font-semibold text-gray-900">${formatDate(day)}</h2>
+      </div>
+      <div class="px-5 pb-3 shrink-0">
+        <p class="text-[13px] text-gray-500 text-center">이유를 바꿀 수 있어요</p>
+      </div>
+      <div class="px-5 overflow-y-auto flex-1 pb-2" id="editReasonList">
+        <div class="space-y-2">
+          ${reasons.map(r => `
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+              <input type="radio" name="editReason" value="${r.code}" ${r.code === entry.reasonCode ? 'checked' : ''} class="w-4 h-4 text-primary accent-primary">
+              <span class="text-[14px] text-gray-700">${r.label}</span><span class="text-[12px] text-gray-400 ml-1">${r.desc}</span>
+            </label>
+          `).join("")}
+        </div>
+        <div id="editSubOptionArea" class="mt-3 ${REASONS.find(r=>r.code===entry.reasonCode)?.subOptions ? '' : 'hidden'}">
+          ${(() => {
+            const r = REASONS.find(r=>r.code===entry.reasonCode);
+            if (!r?.subOptions) return '';
+            return `<p class="text-[13px] font-medium text-gray-600 mb-2">${r.code==='sleep'?'몇 월 수면OFF인가요?':'어떤 특휴인가요?'}</p>
+              <div class="flex gap-2">
+                ${r.subOptions.map(opt => `
+                  <label class="flex-1 text-center py-2 rounded-lg border border-gray-200 cursor-pointer text-[13px] has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:checked]:text-primary hover:bg-gray-50 transition-colors">
+                    <input type="radio" name="editSubOption" value="${opt}" ${entry.subOption===opt?'checked':''} class="hidden">
+                    ${opt}
+                  </label>
+                `).join("")}
+              </div>`;
+          })()}
+        </div>
+        <div id="editDetailArea" class="mt-3 ${REASONS.find(r=>r.code===entry.reasonCode)?.hasDetail ? '' : 'hidden'}">
+          ${REASONS.find(r=>r.code===entry.reasonCode)?.hasDetail ?
+            `<input type="text" id="editDetailInput" value="${entry.detail||''}" placeholder="자세한 이유가 있다면 적어주세요" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] focus:outline-none focus:border-primary transition-colors">` : ''}
+        </div>
+      </div>
+      <div class="px-5 pt-3 pb-2 border-t border-gray-100 shrink-0">
+        <label class="text-[13px] font-semibold text-gray-700 mb-2 block">개인 코드를 입력해주세요</label>
+        <input type="password" id="editEntryCode" placeholder="0000을 입력해주세요"
+               class="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] text-center tracking-widest focus:outline-none focus:border-primary transition-colors">
+        <p id="editEntryCodeError" class="text-[12px] text-red-500 mt-1 hidden">코드가 틀렸습니다</p>
+      </div>
+      <div class="flex gap-3 px-5 py-4 shrink-0">
+        <button onclick="closeOverlay()" class="flex-1 py-3.5 rounded-xl text-[15px] font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors">취소</button>
+        <button onclick="confirmEdit(${day})" class="flex-1 py-3.5 rounded-xl text-[15px] font-semibold bg-primary text-white hover:bg-primary/90 transition-colors">수정하기</button>
+      </div>
+    </div>
+  `;
+  showOverlay(html, "bottomsheet");
+
+  setTimeout(() => {
+    document.querySelectorAll('input[name="editReason"]').forEach(radio => {
+      radio.addEventListener("change", () => {
+        const code = radio.value;
+        const reason = REASONS.find(r => r.code === code);
+
+        const subArea = document.getElementById("editSubOptionArea");
+        if (reason.subOptions) {
+          subArea.innerHTML = `
+            <p class="text-[13px] font-medium text-gray-600 mb-2">${reason.code === 'sleep' ? '몇 월 수면OFF인가요?' : '어떤 특휴인가요?'}</p>
+            <div class="flex gap-2">
+              ${reason.subOptions.map(opt => `
+                <label class="flex-1 text-center py-2 rounded-lg border border-gray-200 cursor-pointer text-[13px] has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:checked]:text-primary hover:bg-gray-50 transition-colors">
+                  <input type="radio" name="editSubOption" value="${opt}" class="hidden">
+                  ${opt}
+                </label>
+              `).join("")}
+            </div>
+          `;
+          subArea.classList.remove("hidden");
+        } else {
+          subArea.innerHTML = "";
+          subArea.classList.add("hidden");
+        }
+
+        const detailArea = document.getElementById("editDetailArea");
+        if (reason.hasDetail) {
+          detailArea.innerHTML = `
+            <input type="text" id="editDetailInput" placeholder="자세한 이유가 있다면 적어주세요" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] focus:outline-none focus:border-primary transition-colors">
+          `;
+          detailArea.classList.remove("hidden");
+        } else {
+          detailArea.innerHTML = "";
+          detailArea.classList.add("hidden");
+        }
+      });
+    });
+  }, 50);
+}
+
+function confirmEdit(day) {
+  const selected = document.querySelector('input[name="editReason"]:checked');
+  if (!selected) return;
+
+  // 개인 코드 검증
+  const codeInput = document.getElementById('editEntryCode');
+  const codeError = document.getElementById('editEntryCodeError');
+  if (codeInput.value !== '0000') {
+    codeError.classList.remove('hidden');
+    codeInput.classList.add('border-red-400');
+    codeInput.focus();
+    return;
+  }
+
+  const code = selected.value;
+  const reason = REASONS.find(r => r.code === code);
+  const subOption = document.querySelector('input[name="editSubOption"]:checked')?.value || null;
+  const detail = document.getElementById("editDetailInput")?.value || null;
+
+  updateWantedEntry(state.selectedNurseId, day, {
+    reasonCode: code,
+    reasonLabel: reason.label,
+    subOption,
+    detail
+  });
+
+  closeOverlay(() => {
+    showEditAlert(day, reason.label, subOption);
+  });
+}
+
+function showEditAlert(day, label, subOption) {
+  const html = `
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[300px] overflow-hidden alert-enter" onclick="event.stopPropagation()">
+      <div class="px-6 pt-8 pb-4 text-center">
+        <div class="w-14 h-14 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-4">
+          <span class="material-icons-round text-green-500 text-[28px]">check_circle</span>
+        </div>
+        <h3 class="text-[16px] font-semibold text-gray-900 mb-3">수정이 완료됐어요!</h3>
+        <div class="bg-gray-50 rounded-xl px-4 py-3">
+          <p class="text-[13px] text-gray-600">${formatDate(day)} - ${label}${subOption ? ' ('+subOption+')' : ''}</p>
+        </div>
+      </div>
+      <div class="px-6 pb-6">
+        <button onclick="closeOverlay(() => renderAll())" class="w-full py-3 rounded-xl text-[15px] font-semibold bg-primary text-white hover:bg-primary/90 transition-colors">확인</button>
+      </div>
+    </div>
+  `;
+  showOverlay(html, "alert");
+}
+
+// ==================== DELETE FLOW ====================
+
+function openDeleteConfirm(day) {
+  const entries = getWantedEntries(state.selectedNurseId);
+  const entry = entries.find(e => e.day === day);
+  if (!entry) return;
+
+  const html = `
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[300px] overflow-hidden alert-enter" onclick="event.stopPropagation()">
+      <div class="px-6 pt-8 pb-4 text-center">
+        <div class="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+          <span class="material-icons-round text-red-500 text-[28px]">delete_outline</span>
+        </div>
+        <h3 class="text-[16px] font-semibold text-gray-900 mb-3">이 신청을 취소할까요?</h3>
+        <div class="bg-gray-50 rounded-xl px-4 py-3 mb-4">
+          <p class="text-[13px] text-gray-600">${formatDate(entry.day)} - ${entry.reasonLabel}</p>
+        </div>
+        <label class="text-[13px] font-semibold text-gray-700 mb-2 block text-left">개인 코드를 입력해주세요</label>
+        <input type="password" id="deleteEntryCode" placeholder="0000을 입력해주세요" onkeydown="if(event.key==='Enter') confirmDelete(${day})"
+               class="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] text-center tracking-widest focus:outline-none focus:border-primary transition-colors">
+        <p id="deleteEntryCodeError" class="text-[12px] text-red-500 mt-1 hidden">코드가 틀렸습니다</p>
+      </div>
+      <div class="flex gap-3 px-6 pb-6">
+        <button onclick="closeOverlay()" class="flex-1 py-3 rounded-xl text-[15px] font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors">아니요</button>
+        <button onclick="confirmDelete(${day})" class="flex-1 py-3 rounded-xl text-[15px] font-semibold bg-red-500 text-white hover:bg-red-600 transition-colors">네, 취소할게요</button>
+      </div>
+    </div>
+  `;
+  showOverlay(html, "alert");
+  setTimeout(() => document.getElementById('deleteEntryCode').focus(), 100);
+}
+
+function confirmDelete(day) {
+  // 개인 코드 검증
+  const codeInput = document.getElementById('deleteEntryCode');
+  const codeError = document.getElementById('deleteEntryCodeError');
+  if (codeInput.value !== '0000') {
+    codeError.classList.remove('hidden');
+    codeInput.classList.add('border-red-400');
+    codeInput.focus();
+    return;
+  }
+
+  const entries = getWantedEntries(state.selectedNurseId);
+  const entry = entries.find(e => e.day === day);
+
+  removeWantedEntry(state.selectedNurseId, day);
+
+  closeOverlay(() => {
+    showDeleteDoneAlert(entry);
+  });
+}
+
+function showDeleteDoneAlert(entry) {
+  const html = `
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[300px] overflow-hidden alert-enter" onclick="event.stopPropagation()">
+      <div class="px-6 pt-8 pb-4 text-center">
+        <div class="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+          <span class="material-icons-round text-red-500 text-[28px]">check_circle</span>
+        </div>
+        <h3 class="text-[16px] font-semibold text-gray-900 mb-3">신청이 취소됐어요</h3>
+        <div class="bg-gray-50 rounded-xl px-4 py-3">
+          <p class="text-[13px] text-gray-600">${formatDate(entry.day)} - ${entry.reasonLabel}</p>
+        </div>
+      </div>
+      <div class="px-6 pb-6">
+        <button onclick="closeOverlay(() => renderAll())" class="w-full py-3 rounded-xl text-[15px] font-semibold bg-primary text-white hover:bg-primary/90 transition-colors">확인</button>
+      </div>
+    </div>
+  `;
+  showOverlay(html, "alert");
+}
+
+// ==================== NIGHT EXCHANGE ====================
+
+function openNightExchange() {
+  const nurse = getSelectedNurse();
+  const nights = getNurseEffectiveNights(nurse);
+  // Partners: other nurses with fixed nights
+  const partners = NURSES.filter(n => n.id !== nurse.id && n.fixedNights.length > 0);
+
+  const html = `
+    <div class="w-full bg-white rounded-t-[20px] shadow-2xl flex flex-col bottom-sheet-enter" style="max-height:85vh;" onclick="event.stopPropagation()">
+      <div class="flex justify-center pt-3 pb-2 shrink-0">
+        <div class="w-10 h-1 bg-gray-300 rounded-full"></div>
+      </div>
+      <div class="text-center pb-2 px-5 shrink-0">
+        <h2 class="text-[17px] font-semibold text-gray-900">나이트 교환</h2>
+      </div>
+      <div class="px-5 pb-4 shrink-0">
+        <p class="text-[13px] text-gray-500 text-center">누구와 교환했는지 알려주세요.<br>상대를 먼저 고르면 날짜를 추려드릴게요.</p>
+      </div>
+      <div class="px-5 space-y-4 overflow-y-auto flex-1 pb-4">
+
+        <!-- 빠지는 나이트 -->
+        <div>
+          <label class="text-[13px] font-semibold text-gray-700 mb-2 block">내가 빠지는 날</label>
+          <div class="relative">
+            <select id="exFromNight" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-[15px] appearance-none bg-white pr-10">
+              <option value="">선택</option>
+              ${nights.map(d => `<option value="${d}">${formatDate(d)}</option>`).join("")}
+            </select>
+            <span class="material-icons-round absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-[20px] pointer-events-none">expand_more</span>
+          </div>
+        </div>
+
+        <!-- 교환 상대 (먼저 선택) -->
+        <div>
+          <label class="text-[13px] font-semibold text-gray-700 mb-2 block">누구와 교환했나요?</label>
+          <div class="relative">
+            <select id="exPartner" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-[15px] appearance-none bg-white pr-10" onchange="onPartnerChange()">
+              <option value="">선택</option>
+              ${partners.map(n => `<option value="${n.id}">${n.name} (${n.role})</option>`).join("")}
+            </select>
+            <span class="material-icons-round absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-[20px] pointer-events-none">expand_more</span>
+          </div>
+        </div>
+
+        <!-- 새 나이트 (상대 선택 후 필터링) -->
+        <div>
+          <label class="text-[13px] font-semibold text-gray-700 mb-2 block">대신 들어가는 날</label>
+          <div class="relative">
+            <select id="exToNight" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-[15px] appearance-none bg-white pr-10" disabled>
+              <option value="">상대를 먼저 골라주세요</option>
+            </select>
+            <span class="material-icons-round absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-[20px] pointer-events-none">expand_more</span>
+          </div>
+        </div>
+
+      </div>
+      <div class="px-5 pt-3 pb-2 border-t border-gray-100 shrink-0">
+        <label class="text-[13px] font-semibold text-gray-700 mb-2 block">개인 코드를 입력해주세요</label>
+        <input type="password" id="exchangeCode" placeholder="0000을 입력해주세요"
+               class="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] text-center tracking-widest focus:outline-none focus:border-primary transition-colors">
+        <p id="exchangeCodeError" class="text-[12px] text-red-500 mt-1 hidden">코드가 틀렸습니다</p>
+      </div>
+      <div class="flex gap-3 px-5 py-4 shrink-0">
+        <button onclick="closeOverlay()" class="flex-1 py-3.5 rounded-xl text-[15px] font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors">취소</button>
+        <button onclick="confirmNightExchange()" id="exConfirmBtn" class="flex-1 py-3.5 rounded-xl text-[15px] font-semibold bg-primary text-white hover:bg-primary/90 transition-colors">등록하기</button>
+      </div>
+    </div>
+  `;
+  showOverlay(html, "bottomsheet");
+}
+
+function onPartnerChange() {
+  const partnerId = parseInt(document.getElementById("exPartner").value);
+  const toSelect = document.getElementById("exToNight");
+
+  if (!partnerId) {
+    toSelect.innerHTML = `<option value="">상대를 먼저 골라주세요</option>`;
+    toSelect.disabled = true;
+    return;
+  }
+
+  const partner = NURSES.find(n => n.id === partnerId);
+  const partnerNights = getNurseEffectiveNights(partner);
+
+  if (partnerNights.length === 0) {
+    toSelect.innerHTML = `<option value="">선택 가능한 날짜가 없어요</option>`;
+    toSelect.disabled = true;
+    return;
+  }
+
+  toSelect.innerHTML = `<option value="">선택</option>` +
+    partnerNights.map(d => `<option value="${d}">${formatDate(d)}</option>`).join("");
+  toSelect.disabled = false;
+}
+
+function confirmNightExchange() {
+  const fromDay = parseInt(document.getElementById("exFromNight").value);
+  const partnerId = parseInt(document.getElementById("exPartner").value);
+  const toDay = parseInt(document.getElementById("exToNight").value);
+
+  if (!fromDay || !partnerId || !toDay) return;
+
+  // 개인 코드 검증
+  const codeInput = document.getElementById('exchangeCode');
+  const codeError = document.getElementById('exchangeCodeError');
+  if (codeInput.value !== '0000') {
+    codeError.classList.remove('hidden');
+    codeInput.classList.add('border-red-400');
+    codeInput.focus();
+    return;
+  }
+
+  const partner = NURSES.find(n => n.id === partnerId);
+
+  // HC 검증
+  const violation = validateNightExchange(state.selectedNurseId, partnerId, fromDay, toDay);
+  if (violation) {
+    closeOverlay(() => { showExchangeRejectAlert(fromDay, toDay, partner.name, violation); });
+    return;
+  }
+
+  if (!state.nightExchanges[state.selectedNurseId]) {
+    state.nightExchanges[state.selectedNurseId] = [];
+  }
+  state.nightExchanges[state.selectedNurseId].push({
+    fromDay,
+    toDay,
+    partnerName: partner.name
+  });
+
+  closeOverlay(() => {
+    showNightExchangeAlert(fromDay, toDay, partner.name);
+  });
+}
+
+function showExchangeRejectAlert(fromDay, toDay, partnerName, reason) {
+  const html = `
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[300px] overflow-hidden alert-enter" onclick="event.stopPropagation()">
+      <div class="px-6 pt-8 pb-4 text-center">
+        <div class="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+          <span class="material-icons-round text-red-500 text-[28px]">block</span>
+        </div>
+        <h3 class="text-[16px] font-semibold text-gray-900 mb-3">이 교환은 불가해요</h3>
+        <div class="bg-red-50 border border-red-100 rounded-xl px-4 py-3 text-left">
+          <p class="text-[13px] text-red-700">${reason}</p>
+        </div>
+        <div class="bg-gray-50 rounded-xl px-4 py-3 mt-2 text-left space-y-1">
+          <p class="text-[13px] text-gray-600"><span class="text-gray-400">빠지는 날:</span> ${formatDate(fromDay)}</p>
+          <p class="text-[13px] text-gray-600"><span class="text-gray-400">대신 들어가는 날:</span> ${formatDate(toDay)}</p>
+          <p class="text-[13px] text-gray-600"><span class="text-gray-400">교환 상대:</span> ${partnerName}</p>
+        </div>
+      </div>
+      <div class="px-6 pb-6">
+        <button onclick="closeOverlay()" class="w-full py-3 rounded-xl text-[15px] font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors">확인</button>
+      </div>
+    </div>
+  `;
+  showOverlay(html, "alert");
+}
+
+function showNightExchangeAlert(fromDay, toDay, partnerName) {
+  const html = `
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[300px] overflow-hidden alert-enter" onclick="event.stopPropagation()">
+      <div class="px-6 pt-8 pb-4 text-center">
+        <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+          <span class="material-icons-round text-primary text-[28px]">swap_horiz</span>
+        </div>
+        <h3 class="text-[16px] font-semibold text-gray-900 mb-3">나이트 교환이 등록됐어요!</h3>
+        <div class="bg-gray-50 rounded-xl px-4 py-3 text-left space-y-1">
+          <p class="text-[13px] text-gray-600"><span class="text-gray-400">빠지는 날:</span> ${formatDate(fromDay)}</p>
+          <p class="text-[13px] text-gray-600"><span class="text-gray-400">대신 들어가는 날:</span> ${formatDate(toDay)}</p>
+          <p class="text-[13px] text-gray-600"><span class="text-gray-400">교환한 사람:</span> ${partnerName}</p>
+        </div>
+      </div>
+      <div class="px-6 pb-6">
+        <button onclick="closeOverlay(() => renderAll())" class="w-full py-3 rounded-xl text-[15px] font-semibold bg-primary text-white hover:bg-primary/90 transition-colors">확인</button>
+      </div>
+    </div>
+  `;
+  showOverlay(html, "alert");
+}
+
+// ==================== DELETE NIGHT EXCHANGE ====================
+
+function deleteNightExchange(index) {
+  const exchanges = state.nightExchanges[state.selectedNurseId];
+  if (!exchanges || !exchanges[index]) return;
+  const ex = exchanges[index];
+
+  const html = `
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[300px] overflow-hidden alert-enter" onclick="event.stopPropagation()">
+      <div class="px-6 pt-8 pb-4 text-center">
+        <div class="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+          <span class="material-icons-round text-red-500 text-[28px]">delete_outline</span>
+        </div>
+        <h3 class="text-[16px] font-semibold text-gray-900 mb-3">이 나이트 교환을 취소할까요?</h3>
+        <div class="bg-gray-50 rounded-xl px-4 py-3 text-left space-y-1">
+          <p class="text-[13px] text-gray-600"><span class="text-gray-400">빠지는 날:</span> ${formatDate(ex.fromDay)}</p>
+          <p class="text-[13px] text-gray-600"><span class="text-gray-400">대신 들어가는 날:</span> ${formatDate(ex.toDay)}</p>
+          <p class="text-[13px] text-gray-600"><span class="text-gray-400">교환한 사람:</span> ${ex.partnerName}</p>
+        </div>
+      </div>
+      <div class="flex gap-3 px-6 pb-6">
+        <button onclick="closeOverlay()" class="flex-1 py-3 rounded-xl text-[15px] font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors">아니요</button>
+        <button onclick="confirmDeleteExchange(${index})" class="flex-1 py-3 rounded-xl text-[15px] font-semibold bg-red-500 text-white hover:bg-red-600 transition-colors">네, 취소할게요</button>
+      </div>
+    </div>
+  `;
+  showOverlay(html, "alert");
+}
+
+function confirmDeleteExchange(index) {
+  state.nightExchanges[state.selectedNurseId].splice(index, 1);
+  closeOverlay(() => renderAll());
+}
+
+// ==================== NURSE SWITCH ====================
+
+document.getElementById("nurseSelect").addEventListener("change", function() {
+  state.selectedNurseId = parseInt(this.value);
+  renderAll();
+});
+
+// ==================== INIT ====================
+
+renderNurseSelect();
+renderAll();
+</script>
+</body>
+</html>
